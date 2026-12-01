@@ -326,26 +326,26 @@ struct GeminiLiveVoiceSheet: View {
         .onChangeCompat(of: controller.phase) { _, _ in
             // A consent stop shows the question, not the Watch's wording.
             let consentQuestion = controller.awaitingConsent.map { AppLocalization.string("Send your voice to \($0.company)?", table: .voice) }
-            AccessibilityNotification.Announcement(consentQuestion ?? statusText).post()
+            AccessibilityAnnouncementCompat(consentQuestion ?? statusText).post()
         }
         // Said outright: the status only mentions the mute while listening.
         .onChangeCompat(of: controller.isMicrophoneMuted) { _, muted in
             // A new call clearing the last one's mute isn't the user's doing.
             guard controller.isActive, controller.phase != .connecting else { return }
-            AccessibilityNotification.Announcement(muted
+            AccessibilityAnnouncementCompat(muted
                 ? AppLocalization.string("Microphone muted", table: .voice)
                 : AppLocalization.string("Microphone unmuted", table: .voice)).post()
         }
         .onChangeCompat(of: controller.isSpeakerMuted) { _, muted in
             guard controller.isActive, controller.phase != .connecting else { return }
-            AccessibilityNotification.Announcement(muted
+            AccessibilityAnnouncementCompat(muted
                 ? AppLocalization.string("Assistant silenced", table: .voice)
                 : AppLocalization.string("Assistant's sound back on", table: .voice)).post()
         }
         // Each line once, with its final text (not the first fragment).
         .onChangeCompat(of: controller.finishedTurn) { _, turn in
             guard let turn else { return }
-            AccessibilityNotification.Announcement(turn.speaker == .user
+            AccessibilityAnnouncementCompat(turn.speaker == .user
                 ? AppLocalization.string("You: \(turn.text)", table: .voice)
                 : speakerLabel(turn.text)).post()
         }

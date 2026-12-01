@@ -256,7 +256,7 @@ enum TranscriptSwapSlide {
     }
 
     static func `in`(from distance: CGFloat, opacity: Float) -> CAAnimation {
-        let move = CASpringAnimation(perceptualDuration: 0.32, bounce: 0)
+        let move = CASpringAnimation.compat(perceptualDuration: 0.32, bounce: 0)
         move.keyPath = "transform.translation.x"
         move.fromValue = distance
         move.toValue = 0

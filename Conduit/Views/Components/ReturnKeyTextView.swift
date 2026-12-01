@@ -21,14 +21,18 @@ class ReturnKeyTextView: UITextView {
 
     override init(frame: CGRect, textContainer: NSTextContainer?) {
         super.init(frame: frame, textContainer: textContainer)
-        inlinePredictionType = Self.inlinePredictionType(onMac: ProcessInfo.processInfo.isiOSAppOnMac)
+        if #available(iOS 17.0, *) {
+            inlinePredictionType = Self.inlinePredictionType(onMac: ProcessInfo.processInfo.isiOSAppOnMac)
+        }
         installFieldDrop()
         observeOtherFields()
     }
 
     required init?(coder: NSCoder) {
         super.init(coder: coder)
-        inlinePredictionType = Self.inlinePredictionType(onMac: ProcessInfo.processInfo.isiOSAppOnMac)
+        if #available(iOS 17.0, *) {
+            inlinePredictionType = Self.inlinePredictionType(onMac: ProcessInfo.processInfo.isiOSAppOnMac)
+        }
         installFieldDrop()
         observeOtherFields()
     }
@@ -344,6 +348,7 @@ class ReturnKeyTextView: UITextView {
     /// LazyVStack re-laid out forever and the chat stopped updating. The
     /// fields keep autocorrect and spelling; only the inline prediction is
     /// off on a Mac. iPhone and iPad keep theirs.
+    @available(iOS 17.0, *)
     static func inlinePredictionType(onMac: Bool) -> UITextInlinePredictionType {
         onMac ? .no : .default
     }

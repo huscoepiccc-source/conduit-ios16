@@ -85,7 +85,7 @@ struct HermesUpdateSection: View {
             // Each step and the outcome once: a new log line under the same
             // step isn't announced again.
             if let title = Self.announcement(for: state), title != Self.announcement(for: previous) {
-                AccessibilityNotification.Announcement(title).post()
+                AccessibilityAnnouncementCompat(title).post()
             }
         }
     }

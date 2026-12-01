@@ -442,7 +442,7 @@ struct SettingsSearchResults: View {
             // Once typing pauses, so it doesn't talk over each letter.
             try? await Task.sleep(for: .milliseconds(700))
             guard !Task.isCancelled else { return }
-            AccessibilityNotification.Announcement(summary).post()
+            AccessibilityAnnouncementCompat(summary).post()
         }
     }
 

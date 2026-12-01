@@ -1196,7 +1196,7 @@ struct BotRosterView: View {
             // A frame for the new room's icon to be laid out, so the faces
             // know where they land.
             try? await Task.sleep(for: .milliseconds(30))
-            withAnimation(BotRoomFlight.motion) {
+            withAnimationCompat(BotRoomFlight.motion) {
                 for index in roomFlights.indices where ids.contains(roomFlights[index].id) {
                     roomFlights[index].landed = true
                 }
@@ -1407,7 +1407,7 @@ struct BotRosterView: View {
         // yet shows as it lands, with no slide.
         let made = NewRoomLanding.landing(made: roomID, listed: appState.shownGroupRooms.map(\.roomID))
         Haptics.success()
-        withAnimation(reduceMotion ? .easeInOut(duration: 0.2) : BotRoomFlight.motion) {
+        withAnimationCompat(reduceMotion ? .easeInOut(duration: 0.2) : BotRoomFlight.motion) {
             landingRoomID = made
             roomsBeforeCreate = nil
             roomFlights = []

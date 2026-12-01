@@ -141,6 +141,8 @@ enum DashboardCookiePersistence {
     /// falls back to the default store.
     static func webKitStore(for dashboardID: UUID?) -> WKWebsiteDataStore {
         guard let dashboardID else { return .default() }
+        // conduit-ios16: per-dashboard stores are iOS 17+; iOS 16 shares the default one.
+        guard #available(iOS 17.0, *) else { return .default() }
         return WKWebsiteDataStore(forIdentifier: dashboardID)
     }
 
@@ -158,7 +160,7 @@ enum DashboardCookiePersistence {
     /// a sign-in or bridge for the same dashboard waits for it first.
     static func clearWebKitSession(for dashboardID: UUID) async {
         removeNativeCookieStorage(for: dashboardID)
-        let store = WKWebsiteDataStore(forIdentifier: dashboardID)
+        let store = webKitStore(for: dashboardID)
         let cookies = await store.httpCookieStore.allCookies()
         for cookie in cookies {
             await store.httpCookieStore.deleteCookie(cookie)

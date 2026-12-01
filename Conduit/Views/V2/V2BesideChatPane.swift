@@ -294,7 +294,7 @@ struct V2ChatWindow: View {
     static let sceneID = "conduit-chat"
 
     @EnvironmentObject private var appState: AppState
-    @Environment(\.dismissWindow) private var dismissWindow
+    @Environment(\.dismissWindowCompat) private var dismissWindow
     @Environment(\.scenePhase) private var scenePhase
     let key: String?
 

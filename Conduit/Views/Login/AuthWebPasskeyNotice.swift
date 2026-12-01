@@ -192,7 +192,7 @@ private struct AuthWebPasskeySignIn: View {
         announcement = Task { @MainActor in
             try? await Task.sleep(for: AuthWebPasskeyNotice.announcementDelay)
             guard !Task.isCancelled, showsNotice else { return }
-            AccessibilityNotification.Announcement("\(AuthWebPasskeyNotice.title)\n\(AuthWebPasskeyNotice.message)").post()
+            AccessibilityAnnouncementCompat("\(AuthWebPasskeyNotice.title)\n\(AuthWebPasskeyNotice.message)").post()
         }
     }
 

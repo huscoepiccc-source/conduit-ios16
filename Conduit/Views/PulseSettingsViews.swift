@@ -481,7 +481,7 @@ struct PulseSettingsPage: View {
                 Text(verbatim: limit)
                     .scaledFont(.caption)
                     .foregroundStyle(.red)
-                    .onAppear { AccessibilityNotification.Announcement(limit).post() }
+                    .onAppear { AccessibilityAnnouncementCompat(limit).post() }
             }
             if changed {
                 HStack {

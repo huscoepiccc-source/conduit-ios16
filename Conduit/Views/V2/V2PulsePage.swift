@@ -1025,14 +1025,14 @@ struct V2PulsePage: View {
         }
         // Called after the plugin answers: read the setting at animation time.
         withAnimation(ConduitMotion.ease(reduceMotion: UIAccessibility.isReduceMotionEnabled)) { undo = PulseUndo(card: card, action: action, message: message) }
-        AccessibilityNotification.Announcement(message).post()
+        AccessibilityAnnouncementCompat(message).post()
     }
 
     /// A card's request failed. It shows at the top of the list, which can
     /// be far above the card tapped, so VoiceOver says it too.
     private func showError(_ message: String) {
         errorMessage = message
-        AccessibilityNotification.Announcement(message).post()
+        AccessibilityAnnouncementCompat(message).post()
     }
 
     private static var untoldNote: String {
@@ -1791,7 +1791,7 @@ struct V2PulsePage: View {
                         // screen's Pulse by now, where the orange note
                         // would land on another card of the same id. The
                         // card stays on its own Pulse with its Done button.
-                        AccessibilityNotification.Announcement(Self.untoldNote).post()
+                        AccessibilityAnnouncementCompat(Self.untoldNote).post()
                     }
                 }
                 return
@@ -1822,7 +1822,7 @@ struct V2PulsePage: View {
                 } catch {
                     guard appState.pulseDashboardID == dashboard else { return }
                     untoldCards.insert(card.id)
-                    AccessibilityNotification.Announcement(Self.untoldNote).post()
+                    AccessibilityAnnouncementCompat(Self.untoldNote).post()
                 }
             }
         }
@@ -2123,7 +2123,7 @@ struct V2PulsePage: View {
                 setProposal(answer, on: card.id)
                 errorMessage = nil
                 guard let change = undo ? answer.undoID : answer.changeID else {
-                    AccessibilityNotification.Announcement(answer.stateText).post()
+                    AccessibilityAnnouncementCompat(answer.stateText).post()
                     return
                 }
                 let outcome = await appState.applyPulseApproval(change, kind: proposal.phoneChangeKind(undo: undo), sharing: sharing,
@@ -2133,7 +2133,7 @@ struct V2PulsePage: View {
                 guard appState.pulseDashboardID == dashboard,
                       let settled = page?.cards.first(where: { $0.id == card.id })?.proposal else { return }
                 if !settled.isInFlight {
-                    AccessibilityNotification.Announcement(settled.stateText).post()
+                    AccessibilityAnnouncementCompat(settled.stateText).post()
                 } else if outcome == .off {
                     // This phone never gets it: the device sharing the calendar does.
                     showError(AppLocalization.string(
@@ -2175,7 +2175,7 @@ struct V2PulsePage: View {
                     }
                     if focusedCard == card.id { focusedCard = nil; voiceOverCard = nil }
                 }
-                AccessibilityNotification.Announcement(answer.stateText).post()
+                AccessibilityAnnouncementCompat(answer.stateText).post()
                 errorMessage = nil
             } catch {
                 guard appState.pulseDashboardID == dashboard else { return }

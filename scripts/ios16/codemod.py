@@ -31,7 +31,10 @@ SKIP = ["Shared/Compat"]
 
 # (pattern, replacement). Each pattern must not match its own output.
 RULES: list[tuple[re.Pattern[str], str]] = [
-    (re.compile(r"\.onChange\(of:"), ".onChangeCompat(of:"),
+    (re.compile(r"\.onChange\((\s*)of:"), r".onChangeCompat(\1of:"),
+    (re.compile(r"AccessibilityNotification\.Announcement\("), "AccessibilityAnnouncementCompat("),
+    (re.compile(r"@Environment\(\\\.dismissWindow\)"), r"@Environment(\\.dismissWindowCompat)"),
+    (re.compile(r"CASpringAnimation\(perceptualDuration:"), "CASpringAnimation.compat(perceptualDuration:"),
     (re.compile(r"\bContentUnavailableView\b(?!Compat)"), "ContentUnavailableViewCompat"),
     (re.compile(r"\.topBarTrailing\b(?!Compat)"), ".topBarTrailingCompat"),
     (re.compile(r"\.topBarLeading\b(?!Compat)"), ".topBarLeadingCompat"),

@@ -50,7 +50,7 @@ struct GatewayRestartStatusView: View {
                 // row exists to see it.
                 .onAppear {
                     guard appState.activeGatewayRestart.isInProgress else { return }
-                    AccessibilityNotification.Announcement(row.title).post()
+                    AccessibilityAnnouncementCompat(row.title).post()
                 }
             }
         }
@@ -59,7 +59,7 @@ struct GatewayRestartStatusView: View {
         // by the row, so only once it shows.
         .onChangeCompat(of: appState.activeGatewayRestart) { previous, state in
             guard let row = Self.row(for: state), row.title != Self.row(for: previous)?.title else { return }
-            AccessibilityNotification.Announcement(row.title).post()
+            AccessibilityAnnouncementCompat(row.title).post()
         }
     }
 
@@ -233,7 +233,7 @@ struct GatewayWaitView: View {
                 // screen changes when it fails.
                 .onChangeCompat(of: appState.gatewayRestartNowFailure) { _, failure in
                     guard let failure, failure.shows(on: appState.activeDashboardID) else { return }
-                    AccessibilityNotification.Announcement(failure.message).post()
+                    AccessibilityAnnouncementCompat(failure.message).post()
                 }
                 .task {
                     while !Task.isCancelled {

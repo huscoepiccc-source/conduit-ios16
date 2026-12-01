@@ -11,7 +11,7 @@ import UIKit
 struct RootView: View {
     @EnvironmentObject var appState: AppState
     @Environment(\.scenePhase) private var scenePhase
-    @Environment(\.dismissWindow) private var dismissWindow
+    @Environment(\.dismissWindowCompat) private var dismissWindow
     @State private var isPrimaryWindow = false
 
     var body: some View {
@@ -328,7 +328,7 @@ struct MainView: View {
         }
         // "Keep phone awake during voice conversations": hold off auto-lock
         // only while a voice conversation is on screen.
-        .onChange(
+        .onChangeCompat(
             of: VoiceScreenAwake.holdsScreenAwake(
                 enabled: keepScreenAwake,
                 voiceSheetShown: appState.showVoiceSheet,

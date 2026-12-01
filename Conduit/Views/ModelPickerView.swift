@@ -574,7 +574,7 @@ struct ModelPickerView: View {
         if matches.indices.contains(highlightedMatch) {
             let match = matches[highlightedMatch]
             let spoken: String = "\(match.model.id), \(match.provider.title)"
-            AccessibilityNotification.Announcement(spoken).post()
+            AccessibilityAnnouncementCompat(spoken).post()
         }
         return .handled
     }

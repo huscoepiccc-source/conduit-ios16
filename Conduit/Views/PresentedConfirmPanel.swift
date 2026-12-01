@@ -189,9 +189,9 @@ struct PresentedConfirmPanel: View {
         .padding(.bottom, 8)
         .onAppear {
             if prompt.isAsk || prompt.computer != nil {
-                AccessibilityNotification.Announcement("\(asker). \(prompt.title)").post()
+                AccessibilityAnnouncementCompat("\(asker). \(prompt.title)").post()
             } else {
-                AccessibilityNotification.Announcement(AppLocalization.string("Hermes asks: \(prompt.title)")).post()
+                AccessibilityAnnouncementCompat(AppLocalization.string("Hermes asks: \(prompt.title)")).post()
             }
         }
     }

@@ -133,6 +133,8 @@ enum LivingPortrait {
     /// Every subject Vision finds, with the rest transparent; nil when it
     /// finds none or can't run (no Neural Engine).
     static func subject(of image: CGImage) -> CGImage? {
+        // conduit-ios16: subject lifting is iOS 17+.
+        guard #available(iOS 17.0, *) else { return nil }
         let request = VNGenerateForegroundInstanceMaskRequest()
         let handler = VNImageRequestHandler(cgImage: image, options: [:])
         do {

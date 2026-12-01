@@ -5737,7 +5737,7 @@ struct ChatOpeningStatus: View {
             }
             guard !Task.isCancelled else { return }
             stage = .opening
-            AccessibilityNotification.Announcement(AppLocalization.string("Opening conversation…")).post()
+            AccessibilityAnnouncementCompat(AppLocalization.string("Opening conversation…")).post()
             try? await Task.sleep(for: max(.zero, Self.slowAfter - ResyncGrace.duration))
             guard !Task.isCancelled else { return }
             stage = .slow

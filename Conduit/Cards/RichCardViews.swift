@@ -958,7 +958,8 @@ struct RichMapScreen: View {
 
     private func selectedPanel(_ selected: (place: RichPlace, match: RichPlaceMatch)) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            if let scene {
+            // conduit-ios16: LookAroundPreview is iOS 17+.
+            if let scene, #available(iOS 17.0, *) {
                 LookAroundPreview(initialScene: scene)
                     .frame(height: 130)
                     .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))

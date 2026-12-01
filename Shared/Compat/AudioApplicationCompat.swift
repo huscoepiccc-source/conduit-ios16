@@ -49,6 +49,15 @@ enum AudioApplicationCompat {
         #endif
     }
 
+    /// `AVSpeechSynthesizer.availableVoicesDidChangeNotification` (iOS 17+);
+    /// never posted on iOS 16.
+    static var availableVoicesDidChangeNotification: Notification.Name {
+        if #available(iOS 17.0, macOS 14.0, watchOS 10.0, *) {
+            return AVSpeechSynthesizer.availableVoicesDidChangeNotification
+        }
+        return Notification.Name("conduit-ios16.availableVoicesDidChange.unavailable")
+    }
+
     // MARK: Input mute (iOS 17+ only)
 
     /// Never posted on iOS 16.

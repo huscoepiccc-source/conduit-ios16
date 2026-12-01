@@ -301,15 +301,43 @@ private struct RichChartView: View {
         }
     }
 
-    private var pie: some View {
-        let values = chart.series.first?.values ?? []
-        let total = values.reduce(0, +)
-        return HStack(alignment: .center, spacing: 16) {
+    /// conduit-ios16: SectorMark is iOS 17+; iOS 16 draws the same donut
+    /// with Canvas.
+    @ViewBuilder
+    private func pieChart(_ values: [Double], total: Double) -> some View {
+        if #available(iOS 17.0, *) {
             Chart(Array(values.enumerated()), id: \.offset) { index, value in
                 SectorMark(angle: .value(valueName, value), innerRadius: .ratio(0.58), angularInset: 1.5)
                     .foregroundStyle(Self.palette[index % Self.palette.count])
                     .cornerRadius(3)
             }
+        } else {
+            Canvas { context, size in
+                let sum = values.reduce(0, +)
+                guard sum > 0 else { return }
+                let center = CGPoint(x: size.width / 2, y: size.height / 2)
+                let outer = min(size.width, size.height) / 2
+                let inner = outer * 0.58
+                var start = -Double.pi / 2
+                for (index, value) in values.enumerated() {
+                    let sweep = value / sum * 2 * Double.pi
+                    var path = Path()
+                    path.addArc(center: center, radius: outer, startAngle: .radians(start), endAngle: .radians(start + sweep), clockwise: false)
+                    path.addArc(center: center, radius: inner, startAngle: .radians(start + sweep), endAngle: .radians(start), clockwise: true)
+                    path.closeSubpath()
+                    context.fill(path, with: .color(Self.palette[index % Self.palette.count]))
+                    context.stroke(path, with: .color(.clear), lineWidth: 1.5)
+                    start += sweep
+                }
+            }
+        }
+    }
+
+    private var pie: some View {
+        let values = chart.series.first?.values ?? []
+        let total = values.reduce(0, +)
+        return HStack(alignment: .center, spacing: 16) {
+            pieChart(values, total: total)
             .frame(width: pieSize, height: pieSize)
             .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 6) {

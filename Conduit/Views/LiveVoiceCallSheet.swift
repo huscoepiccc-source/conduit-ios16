@@ -703,7 +703,7 @@ private struct LiveVoiceAskFirstButton: View {
             : AppLocalization.string("Sending straight to Hermes", table: .voice)
         withAnimation(.easeOut(duration: 0.2)) { caption = text }
         // The caption itself is hidden from VoiceOver: said once instead.
-        AccessibilityNotification.Announcement(text).post()
+        AccessibilityAnnouncementCompat(text).post()
         captionTask = Task { @MainActor in
             try? await Task.sleep(for: .seconds(3))
             guard !Task.isCancelled else { return }

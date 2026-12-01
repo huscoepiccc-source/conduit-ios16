@@ -184,7 +184,7 @@ enum IPhoneVoices {
     @MainActor static func installed() async -> [IPhoneVoiceOption] {
         if voicesChanged == nil {
             voicesChanged = NotificationCenter.default.addObserver(
-                forName: AVSpeechSynthesizer.availableVoicesDidChangeNotification,
+                forName: AudioApplicationCompat.availableVoicesDidChangeNotification,
                 object: nil,
                 queue: .main
             ) { _ in
@@ -226,8 +226,11 @@ enum IPhoneVoices {
     /// other the user's own voice.
     private static func readSystemVoices() -> [IPhoneVoiceOption] {
         AVSpeechSynthesisVoice.speechVoices().compactMap { voice in
-            guard !voice.voiceTraits.contains(.isNoveltyVoice),
-                  !voice.voiceTraits.contains(.isPersonalVoice) else { return nil }
+            // conduit-ios16: voice traits are iOS 17+; iOS 16 has neither kind.
+            if #available(iOS 17.0, *) {
+                guard !voice.voiceTraits.contains(.isNoveltyVoice),
+                      !voice.voiceTraits.contains(.isPersonalVoice) else { return nil }
+            }
             return IPhoneVoiceOption(
                 id: voice.identifier,
                 name: plainName(voice.name, quality: voice.quality.rawValue),

@@ -3288,8 +3288,14 @@ private struct GatewayMediaFileCard: View {
 /// existing percent escapes; component-aware repair handles spaces and other
 /// invalid characters without encoding URL delimiters or double-encoding `%XX`.
 enum WebFallbackImageDestination {
+    private static func strictURL(_ value: String) -> URL? {
+        if #available(iOS 17.0, *) { return URL(string: value, encodingInvalidCharacters: false) }
+        return URL(string: value)
+    }
+
     static func resolve(_ value: String) -> URL? {
-        if let strictURL = URL(string: value, encodingInvalidCharacters: false),
+        // conduit-ios16: iOS 16's URL(string:) is already strict.
+        if let strictURL = Self.strictURL(value),
            isValidWebDestination(strictURL) {
             return strictURL
         }

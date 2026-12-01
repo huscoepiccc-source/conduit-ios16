@@ -670,7 +670,7 @@ struct NotifierPluginUpdateStatusView: View {
                 // row exists to see it.
                 .onAppear {
                     guard case .updating = appState.activeNotifierPluginUpdate else { return }
-                    AccessibilityNotification.Announcement(row.title).post()
+                    AccessibilityAnnouncementCompat(row.title).post()
                 }
             }
         }
@@ -679,7 +679,7 @@ struct NotifierPluginUpdateStatusView: View {
             let before = Self.row(for: previous, plugin: appState.notifierPlugin)
             guard let row = Self.row(for: state, plugin: appState.notifierPlugin),
                   row.title != before?.title || row.detail != before?.detail else { return }
-            AccessibilityNotification.Announcement(row.title).post()
+            AccessibilityAnnouncementCompat(row.title).post()
         }
     }
 

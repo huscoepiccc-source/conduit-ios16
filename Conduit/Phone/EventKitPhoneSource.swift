@@ -80,6 +80,10 @@ final class EventKitPhoneSource: PhoneCalendarSource, @unchecked Sendable {
     private var reminderIdentifiers: [String: String] = [:]
 
     var eventAccess: PhoneCalendarAccess {
+        // conduit-ios16: iOS 16 has only authorized (full) or not.
+        guard #available(iOS 17.0, *) else {
+            return EKEventStore.authorizationStatus(for: .event) == .authorized ? .full : .off
+        }
         switch EKEventStore.authorizationStatus(for: .event) {
         case .fullAccess: return .full
         case .writeOnly: return .writeOnly
@@ -88,10 +92,23 @@ final class EventKitPhoneSource: PhoneCalendarSource, @unchecked Sendable {
     }
 
     var remindersAuthorized: Bool {
-        EKEventStore.authorizationStatus(for: .reminder) == .fullAccess
+        if #available(iOS 17.0, *) {
+            return EKEventStore.authorizationStatus(for: .reminder) == .fullAccess
+        }
+        return EKEventStore.authorizationStatus(for: .reminder) == .authorized
     }
 
     func requestAccess(calendar: PhoneCalendarAccess, reminders: Bool) async throws {
+        // conduit-ios16: iOS 16 asks the one (full) access for each.
+        guard #available(iOS 17.0, *) else {
+            if calendar != .off, eventAccess == .off {
+                guard try await store.requestAccess(to: .event) else { throw PhoneCalendarSourceError.denied }
+            }
+            if reminders, !remindersAuthorized {
+                guard try await store.requestAccess(to: .reminder) else { throw PhoneCalendarSourceError.denied }
+            }
+            return
+        }
         switch calendar {
         case .full, .readOnly:
             if eventAccess != .full {

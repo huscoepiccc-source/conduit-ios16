@@ -159,7 +159,7 @@ private struct HermesTurnHeadline: View {
     @ViewBuilder
     private var whoLine: some View {
         if let name = attributes.profileName?.trimmingCharacters(in: .whitespacesAndNewlines), !name.isEmpty {
-            (Text(verbatim: name).fontWeight(.semibold).foregroundStyle(.primary)
+            (Text(verbatim: name).fontWeight(.semibold).foregroundColor(.primary)
                 + Text(verbatim: " · ")
                 + Text(verbatim: attributes.chatTitle))
                 .privacySensitive()

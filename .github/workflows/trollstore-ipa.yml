@@ -13,7 +13,11 @@ on:
   workflow_dispatch:
     inputs:
       xcode:
-        description: "Xcode app to use (e.g. Xcode_26.2). Empty: newest installed."
+        description: "Xcode app to use (e.g. Xcode_27.1). Empty: newest installed."
+        required: false
+        default: ""
+      runner:
+        description: "Runner image (macos-26, macos-27, ...). Empty: the default below."
         required: false
         default: ""
   push:
@@ -31,7 +35,8 @@ permissions:
 
 jobs:
   build:
-    runs-on: macos-26
+    # Upstream needs Xcode 27's iOS 27 SDK (docs/fork/工具链.md).
+    runs-on: ${{ inputs.runner != '' && inputs.runner || vars.TROLLSTORE_RUNNER || 'macos-26' }}
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4

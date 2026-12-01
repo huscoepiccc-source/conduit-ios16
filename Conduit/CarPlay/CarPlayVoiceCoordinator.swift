@@ -1182,7 +1182,10 @@ final class CarPlayVoiceCoordinator {
     /// Waits out that delay; tests end each wait themselves.
     var homeTabReselectWait: @MainActor (Duration) async -> Void = { try? await Task.sleep(for: $0) }
     /// Selects a tab on the car; tests record the selections.
-    var tabSelector: (CPTabBarTemplate, CPTemplate) -> Void = { $0.select($1) }
+    // conduit-ios16: CPTabBarTemplate.select(_:) is iOS 17+; iOS 16 leaves the tab.
+    var tabSelector: (CPTabBarTemplate, CPTemplate) -> Void = { tabs, tab in
+        if #available(iOS 17.0, *) { tabs.select(tab) }
+    }
 
     /// Makes the tabs the root template once the voice screen is on the car
     /// (one still on its way is put away when it lands). States that

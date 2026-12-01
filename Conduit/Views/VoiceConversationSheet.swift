@@ -503,7 +503,7 @@ extension VoiceConversationSheet {
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: showsTranscript)
         // VoiceOver hears the conversation change state, not every word.
         .onChangeCompat(of: callPhase) { _, _ in
-            AccessibilityNotification.Announcement(statusTitle).post()
+            AccessibilityAnnouncementCompat(statusTitle).post()
         }
         .sheet(item: $selectedJob, onDismiss: {
             // Leaving for the job's chat ends the voice conversation, as
@@ -822,7 +822,7 @@ struct VoicePushToTalkControl<Face: View>: View {
                         if cancelling != isCancelling {
                             isCancelling = cancelling
                             Haptics.selection()
-                            AccessibilityNotification.Announcement(cancelling
+                            AccessibilityAnnouncementCompat(cancelling
                                 ? AppLocalization.string("Let go to cancel", table: .voice)
                                 : AppLocalization.string("Let go to send", table: .voice)).post()
                         }
@@ -882,7 +882,7 @@ struct VoicePushToTalkControl<Face: View>: View {
     }
 
     private func announceListening() {
-        AccessibilityNotification.Announcement(AppLocalization.string("Listening")).post()
+        AccessibilityAnnouncementCompat(AppLocalization.string("Listening")).post()
     }
 
     private func cancelHeldPress() {
