@@ -47,6 +47,9 @@
 | `ConduitWidgets/*` | `.containerBackground(for: .widget)`（17） | Shim | `.widgetBackgroundCompat()` → 系统背景色 |
 | `Shared/Widgets/PulseWidgetIntents.swift` | `LiveActivityIntent`（17） | 禁用 | 见上 |
 | `Shared/Widgets/WidgetConfiguration.swift` | `WidgetConfigurationIntent`、`IntentParameterDependency`（17） | 禁用 | 见上 |
+| `Conduit/Theme.swift` | 自定义 UIKit trait `ConduitAccentTrait`、`traitOverrides`、`UITraitBridgedEnvironmentKey`、`registerForTraitChanges`（17） | Shim / 降级 | 主题色从全局 `ConduitAccentFallback.current` 读取；切换主题色后，已画好的界面要到下次重绘才更新 |
+| `Conduit/Views/Components/MarkdownText.swift`、`SelectableTextCanvas.swift` | `registerForTraitChanges`（17） | Shim | 覆写 `traitCollectionDidChange`（只在 iOS 16 上处理） |
+| `ConduitWidgets/PulseWidget.swift` | `.invalidatableContent()`（17） | 禁用 | 不生效 |
 | `project.yml` | Watch 应用 | 禁用 | 不嵌入（D-003） |
 
 ## C. 已由上游自己做了 `#available` 判断的（无需改动）
