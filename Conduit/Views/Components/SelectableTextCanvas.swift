@@ -47,12 +47,25 @@ final class SelectableTextCanvas: UIView {
         // stay targets (SelectableTextViewHostView.accessibilityElements).
         isAccessibilityElement = false
         accessibilityElementsHidden = true
-        registerForTraitChanges([
-            UITraitUserInterfaceStyle.self,
-            UITraitAccessibilityContrast.self,
-            UITraitDisplayScale.self,
-        ]) { (canvas: SelectableTextCanvas, _: UITraitCollection) in
-            canvas.redrawTiles()
+        if #available(iOS 17.0, *) {
+            registerForTraitChanges([
+                UITraitUserInterfaceStyle.self,
+                UITraitAccessibilityContrast.self,
+                UITraitDisplayScale.self,
+            ]) { (canvas: SelectableTextCanvas, _: UITraitCollection) in
+                canvas.redrawTiles()
+            }
+        }
+    }
+
+    // conduit-ios16: iOS 16 hears these trait changes here instead.
+    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+        super.traitCollectionDidChange(previousTraitCollection)
+        guard #unavailable(iOS 17.0), let previous = previousTraitCollection else { return }
+        if traitCollection.userInterfaceStyle != previous.userInterfaceStyle
+            || traitCollection.accessibilityContrast != previous.accessibilityContrast
+            || traitCollection.displayScale != previous.displayScale {
+            redrawTiles()
         }
     }
 

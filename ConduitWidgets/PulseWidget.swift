@@ -259,7 +259,9 @@ private struct PulseWidgetView: View {
             buttons(card, snapshot: snapshot, offersDoIt: false)
                 .layoutPriority(1)
         }
-        .invalidatableContent()
+        .compatModify { view in
+            if #available(iOS 17.0, *) { view.invalidatableContent() } else { view }
+        }
     }
 
     private func row(_ card: PulseWidgetCard, snapshot: PulseWidgetSnapshot) -> some View {
@@ -268,7 +270,9 @@ private struct PulseWidgetView: View {
             words(card, snapshot: snapshot, headlineLines: large ? 2 : 1, sentenceLines: large ? 2 : 1)
             buttons(card, snapshot: snapshot)
         }
-        .invalidatableContent()
+        .compatModify { view in
+            if #available(iOS 17.0, *) { view.invalidatableContent() } else { view }
+        }
     }
 
     /// conduit-ios16: interactive widget buttons are iOS 17+; on iOS 16 the

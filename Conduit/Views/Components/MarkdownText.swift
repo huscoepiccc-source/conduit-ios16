@@ -295,8 +295,19 @@ private final class MarkdownSelectionHighlightView: UIView {
         isOpaque = false
         backgroundColor = .clear
         isUserInteractionEnabled = false
-        registerForTraitChanges([UITraitUserInterfaceStyle.self, ConduitAccentTrait.self]) { (view: MarkdownSelectionHighlightView, _: UITraitCollection) in
-            view.refresh()
+        if #available(iOS 17.0, *) {
+            registerForTraitChanges([UITraitUserInterfaceStyle.self, ConduitAccentTrait.self]) { (view: MarkdownSelectionHighlightView, _: UITraitCollection) in
+                view.refresh()
+            }
+        }
+    }
+
+    // conduit-ios16: iOS 16 hears the style change here instead.
+    override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+        super.traitCollectionDidChange(previousTraitCollection)
+        if #unavailable(iOS 17.0),
+           traitCollection.userInterfaceStyle != previousTraitCollection?.userInterfaceStyle {
+            refresh()
         }
     }
 

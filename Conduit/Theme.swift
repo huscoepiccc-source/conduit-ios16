@@ -237,16 +237,31 @@ extension CustomAccentColor {
 
 /// Carries the accent choice through UIKit traits, so the dynamic accent
 /// colours resolve it wherever they draw, SwiftUI and UIKit alike.
+///
+/// conduit-ios16: custom UIKit traits are iOS 17+. On iOS 16 the accent is
+/// read from `ConduitAccentFallback.current`, which the window's tinting
+/// view keeps in step with the saved choice; colours already drawn pick a
+/// new accent up on their next redraw.
+@available(iOS 17.0, *)
 struct ConduitAccentTrait: UITraitDefinition {
     static let defaultValue = ConduitAccent.defaultValue
     static let affectsColorAppearance = true
     static let name = "ConduitAccent"
 }
 
-extension UITraitCollection {
-    var conduitAccent: ConduitAccent { self[ConduitAccentTrait.self] }
+/// conduit-ios16: the accent on iOS 16, where there's no custom trait.
+enum ConduitAccentFallback {
+    nonisolated(unsafe) static var current = ConduitAccent.defaultValue
 }
 
+extension UITraitCollection {
+    var conduitAccent: ConduitAccent {
+        if #available(iOS 17.0, *) { return self[ConduitAccentTrait.self] }
+        return ConduitAccentFallback.current
+    }
+}
+
+@available(iOS 17.0, *)
 extension UIMutableTraits {
     var conduitAccent: ConduitAccent {
         get { self[ConduitAccentTrait.self] }
@@ -258,6 +273,7 @@ private struct ConduitAccentEnvironmentKey: EnvironmentKey {
     static let defaultValue = ConduitAccent.defaultValue
 }
 
+@available(iOS 17.0, *)
 extension ConduitAccentEnvironmentKey: UITraitBridgedEnvironmentKey {
     static func read(from traitCollection: UITraitCollection) -> ConduitAccent {
         traitCollection.conduitAccent
@@ -867,18 +883,32 @@ struct WindowAccentTint: UIViewRepresentable {
         }
 
         private weak var observedWindow: UIWindow?
-        private var styleRegistration: (any UITraitChangeRegistration)?
+        /// conduit-ios16: `any UITraitChangeRegistration` (iOS 17+), untyped.
+        private var styleRegistration: Any?
 
         override func didMoveToWindow() {
             super.didMoveToWindow()
             if observedWindow !== window {
-                if let styleRegistration { observedWindow?.unregisterForTraitChanges(styleRegistration) }
-                styleRegistration = window?.registerForTraitChanges([UITraitUserInterfaceStyle.self]) { [weak self] (_: UIWindow, _: UITraitCollection) in
-                    self?.applyTint()
+                if #available(iOS 17.0, *) {
+                    if let registration = styleRegistration as? any UITraitChangeRegistration {
+                        observedWindow?.unregisterForTraitChanges(registration)
+                    }
+                    styleRegistration = window?.registerForTraitChanges([UITraitUserInterfaceStyle.self]) { [weak self] (_: UIWindow, _: UITraitCollection) in
+                        self?.applyTint()
+                    }
                 }
                 observedWindow = window
             }
             applyTint()
+        }
+
+        // conduit-ios16: iOS 16 hears the style change here instead.
+        override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+            super.traitCollectionDidChange(previousTraitCollection)
+            if #unavailable(iOS 17.0),
+               traitCollection.userInterfaceStyle != previousTraitCollection?.userInterfaceStyle {
+                applyTint()
+            }
         }
 
         private func applyTint() {
@@ -888,9 +918,13 @@ struct WindowAccentTint: UIViewRepresentable {
             // root's environment, so without this their accent colours
             // resolve the default amber (#920).
             // Reading an override that was never set throws, so ask first.
-            let overrides = window.traitOverrides
-            if !overrides.contains(ConduitAccentTrait.self) || overrides.conduitAccent != choice {
-                window.traitOverrides.conduitAccent = choice
+            if #available(iOS 17.0, *) {
+                let overrides = window.traitOverrides
+                if !overrides.contains(ConduitAccentTrait.self) || overrides.conduitAccent != choice {
+                    window.traitOverrides.conduitAccent = choice
+                }
+            } else {
+                ConduitAccentFallback.current = choice
             }
             window.tintColor = choice.color(dark: window.traitCollection.userInterfaceStyle == .dark)
         }
