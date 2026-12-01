@@ -22,6 +22,10 @@
 | `.navigationDestination(item:)`（17） | `…Compat(item:)` | Shim | 用 `navigationDestination(isPresented:)` 实现 | 1 |
 | `UnevenRoundedRectangle`（17） | `UnevenRoundedRectangleCompat` | Shim | 自绘 Path，效果相同 | 2 |
 | `AVAudioApplication.*`（17） | `AudioApplicationCompat.*` | Shim / 降级 | 录音权限走 `AVAudioSession`；系统级输入静音不可用（通话内静音仍然有效） | 23 |
+| `.onChange(` 跨行写法 `of:` 在下一行（17） | `.onChangeCompat(` | Shim | 同上 | 1 |
+| `AccessibilityNotification.Announcement(…).post()`（17） | `AccessibilityAnnouncementCompat(…)` | Shim | `UIAccessibility.post(.announcement)`，效果相同 | 34 |
+| `@Environment(\.dismissWindow)`（17） | `\.dismissWindowCompat` | 降级 | 调用时什么也不做（iPhone 只有一个窗口） | 2 |
+| `CASpringAnimation(perceptualDuration:bounce:)`（17） | `CASpringAnimation.compat(…)` | Shim | 按同样公式换算刚度和阻尼 | 1 |
 
 ## B. 手工处理（带 `conduit-ios16:` 注释）
 
@@ -50,6 +54,17 @@
 | `Conduit/Theme.swift` | 自定义 UIKit trait `ConduitAccentTrait`、`traitOverrides`、`UITraitBridgedEnvironmentKey`、`registerForTraitChanges`（17） | Shim / 降级 | 主题色从全局 `ConduitAccentFallback.current` 读取；切换主题色后，已画好的界面要到下次重绘才更新 |
 | `Conduit/Views/Components/MarkdownText.swift`、`SelectableTextCanvas.swift` | `registerForTraitChanges`（17） | Shim | 覆写 `traitCollectionDidChange`（只在 iOS 16 上处理） |
 | `ConduitWidgets/PulseWidget.swift` | `.invalidatableContent()`（17） | 禁用 | 不生效 |
+| `Conduit/Cards/RichCardViews.swift` | `LookAroundPreview`（17） | 禁用 | 地点卡片不显示街景预览 |
+| `Conduit/Cards/RichInfoCardViews.swift` | Charts `SectorMark`（17） | Shim | 用 Canvas 画相同的环形图 |
+| `Conduit/CarPlay/CarPlayVoiceCoordinator.swift` | `CPTabBarTemplate.select`（17） | 降级 | CarPlay 不会自动切换标签 |
+| `Conduit/Phone/EventKitPhoneSource.swift` | `requestFullAccessToEvents` 等、`.fullAccess`/`.writeOnly`（17） | Shim | 用 `requestAccess(to:)`；iOS 16 只有“完全访问”一种，没有“仅写入” |
+| `Conduit/Services/DashboardTicketBridge.swift` | `WKWebsiteDataStore(forIdentifier:)`（17） | 降级 | 所有面板共用默认的网页数据存储；退出一个面板会清掉全部面板的网页 Cookie |
+| `Conduit/Services/LivingPortrait.swift` | `VNGenerateForegroundInstanceMaskRequest`（17） | 禁用 | “让静态头像动起来”不能抠出主体 |
+| `Conduit/Views/BotRosterView.swift` | `withAnimation(…completion:)`（17） | Shim | `withAnimationCompat`：0.5 秒后调用完成回调 |
+| `Conduit/Views/Components/MarkdownText.swift` | `URL(string:encodingInvalidCharacters:)`（17） | Shim | iOS 16 的 `URL(string:)` 本来就是严格的 |
+| `Conduit/Views/Components/ReturnKeyTextView.swift` | `inlinePredictionType`（17） | 禁用 | 没有行内输入预测（iOS 16 本来就没有） |
+| `Conduit/Voice/IPhoneVoices.swift` 等 | `availableVoicesDidChangeNotification`、`voiceTraits`（17） | 降级 | 新装的语音要重新打开设置页才出现；不过滤“趣味语音” |
+| `ConduitWidgets/HermesTurnLiveActivity.swift` | `Text` 拼接里的 `.foregroundStyle`（17） | Shim | `.foregroundColor` |
 | `project.yml` | Watch 应用 | 禁用 | 不嵌入（D-003） |
 
 ## C. 已由上游自己做了 `#available` 判断的（无需改动）
