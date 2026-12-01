@@ -1,0 +1,125 @@
+name: TrollStore IPA (iOS 16)
+
+# conduit-ios16: builds an unsigned Release Conduit.app for iOS 16.4+,
+# fake-signs every binary with ldid and its entitlements, and uploads a
+# .tipa for TrollStore 2. See docs/fork/构建与安装.md.
+#
+# Every compile error is collected in one run
+# (-IDEBuildingContinueBuildingAfterErrors) and uploaded as
+# build-errors.txt, so a run that fails still says everything to fix.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ios16-trollstore]
+    paths-ignore:
+      - "docs/**"
+      - "**/*.md"
+
+concurrency:
+  group: trollstore-ipa-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select newest Xcode
+        run: |
+          ls -d /Applications/Xcode*.app
+          XCODE=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
+          echo "Using $XCODE"
+          sudo xcode-select -s "$XCODE/Contents/Developer"
+          xcodebuild -version
+
+      - name: Tools
+        run: brew install xcodegen ldid
+
+      - name: iOS 16 codemod is applied
+        run: python3 scripts/ios16/codemod.py --check
+
+      - name: Generate project
+        run: xcodegen generate
+
+      - name: Build (unsigned, Release, iphoneos)
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -project Conduit.xcodeproj \
+            -scheme Conduit \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build/DerivedData \
+            -IDEBuildingContinueBuildingAfterErrors=YES \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGN_ENTITLEMENTS="" \
+            PROVISIONING_PROFILE_SPECIFIER="" \
+            DEVELOPMENT_TEAM="" \
+            2>&1 | tee build/xcodebuild.log | grep -E "error:|warning: .*(iOS 17|deprecated: first deprecated in iOS 17)|BUILD (SUCCEEDED|FAILED)" || true
+          grep -q "BUILD SUCCEEDED" build/xcodebuild.log
+
+      - name: Collect errors
+        if: failure()
+        run: |
+          mkdir -p build
+          grep -E "error:" build/xcodebuild.log | sed -E "s|$GITHUB_WORKSPACE/||" | sort -u > build/build-errors.txt || true
+          echo "$(wc -l < build/build-errors.txt) unique error lines"
+          head -200 build/build-errors.txt
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: |
+            build/xcodebuild.log
+            build/build-errors.txt
+          if-no-files-found: ignore
+
+      - name: Fake-sign and package .tipa
+        run: |
+          set -euo pipefail
+          APP=$(find build/DerivedData/Build/Products/Release-iphoneos -maxdepth 1 -name "Conduit.app" | head -1)
+          test -d "$APP"
+          python3 scripts/ios16/make_entitlements.py --out build/entitlements
+          # The Watch app isn't built in this fork, but drop it if present.
+          rm -rf "$APP/Watch"
+          # Inner bundles first: frameworks, then each extension, then the app.
+          find "$APP/Frameworks" -name "*.framework" -maxdepth 1 2>/dev/null | while read -r fw; do
+            name=$(basename "$fw" .framework)
+            ldid -S "$fw/$name"
+          done
+          find "$APP/Frameworks" -name "*.dylib" -maxdepth 1 2>/dev/null | while read -r lib; do ldid -S "$lib"; done
+          for appex in "$APP"/PlugIns/*.appex; do
+            name=$(basename "$appex" .appex)
+            exe=$(/usr/libexec/PlistBuddy -c "Print :CFBundleExecutable" "$appex/Info.plist")
+            ents="build/entitlements/$name.plist"
+            if [ -f "$ents" ]; then ldid -S"$ents" "$appex/$exe"; else ldid -S "$appex/$exe"; fi
+            echo "signed $name"
+          done
+          ldid -Sbuild/entitlements/Conduit.plist "$APP/Conduit"
+          ldid -e "$APP/Conduit" | head -40
+          mkdir -p build/ipa/Payload
+          cp -R "$APP" build/ipa/Payload/
+          VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP/Info.plist")
+          BUILD=$(/usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$APP/Info.plist")
+          OUT="Conduit-ios16-${VERSION}-${BUILD}-${GITHUB_SHA::7}.tipa"
+          (cd build/ipa && zip -qry "../$OUT" Payload)
+          echo "TIPA=build/$OUT" >> "$GITHUB_ENV"
+          ls -lh "build/$OUT"
+
+      - name: Upload .tipa
+        uses: actions/upload-artifact@v4
+        with:
+          name: Conduit-ios16-tipa
+          path: ${{ env.TIPA }}
+          if-no-files-found: error
