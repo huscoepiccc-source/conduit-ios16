@@ -17,7 +17,7 @@ on:
         required: false
         default: ""
       runner:
-        description: "Runner image (macos-26, macos-27, ...). Empty: the default below."
+        description: "Runner image (xcode-27, macos-26, ...). Empty: xcode-27."
         required: false
         default: ""
   push:
@@ -36,7 +36,7 @@ permissions:
 jobs:
   build:
     # Upstream needs Xcode 27's iOS 27 SDK (docs/fork/工具链.md).
-    runs-on: ${{ inputs.runner != '' && inputs.runner || vars.TROLLSTORE_RUNNER || 'macos-26' }}
+    runs-on: ${{ inputs.runner != '' && inputs.runner || vars.TROLLSTORE_RUNNER || 'xcode-27' }}
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
