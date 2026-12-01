@@ -178,7 +178,7 @@ private struct PulseWidgetView: View {
             Spacer(minLength: 0)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .containerBackground(.background, for: .widget)
+        .widgetBackgroundCompat()
         // Anywhere outside a card's words and buttons opens the Pulse screen;
         // a small widget, which takes no links, opens at its card from
         // anywhere outside its buttons.
@@ -271,7 +271,17 @@ private struct PulseWidgetView: View {
         .invalidatableContent()
     }
 
+    /// conduit-ios16: interactive widget buttons are iOS 17+; on iOS 16 the
+    /// cards show without them (a tap opens Conduit).
+    @ViewBuilder
     private func buttons(_ card: PulseWidgetCard, snapshot: PulseWidgetSnapshot, offersDoIt: Bool = true) -> some View {
+        if #available(iOS 17.0, *) {
+            interactiveButtons(card, snapshot: snapshot, offersDoIt: offersDoIt)
+        }
+    }
+
+    @available(iOS 17.0, *)
+    private func interactiveButtons(_ card: PulseWidgetCard, snapshot: PulseWidgetSnapshot, offersDoIt: Bool) -> some View {
         HStack(spacing: 6) {
             if card.sentAt != nil {
                 Image(systemName: "paperplane.fill")

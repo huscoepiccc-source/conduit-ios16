@@ -113,3 +113,20 @@ extension View {
         }
     }
 }
+
+#if canImport(WidgetKit) && os(iOS)
+import WidgetKit
+
+extension View {
+    /// `containerBackground(_:for: .widget)` (iOS 17+); iOS 16 widgets draw
+    /// their own background.
+    @ViewBuilder
+    func widgetBackgroundCompat() -> some View {
+        if #available(iOS 17.0, *) {
+            containerBackground(.background, for: .widget)
+        } else {
+            background(Color(uiColor: .systemBackground))
+        }
+    }
+}
+#endif

@@ -7,6 +7,8 @@ private enum LauncherWidgetStyle: Equatable {
     case character
 }
 
+// conduit-ios16: configurable (AppIntent) widgets are iOS 17+.
+@available(iOS 17.0, *)
 struct NativeLauncherWidget: Widget {
     let kind = ConduitWidgetKind.native
 
@@ -20,6 +22,7 @@ struct NativeLauncherWidget: Widget {
     }
 }
 
+@available(iOS 17.0, *)
 struct CharacterLauncherWidget: Widget {
     let kind = ConduitWidgetKind.character
 
@@ -36,8 +39,11 @@ struct CharacterLauncherWidget: Widget {
 @main
 struct ConduitWidgets: WidgetBundle {
     var body: some Widget {
-        NativeLauncherWidget()
-        CharacterLauncherWidget()
+        // conduit-ios16: the launcher widgets need iOS 17 (docs/fork/里程碑.md M4).
+        if #available(iOS 17.0, *) {
+            NativeLauncherWidget()
+            CharacterLauncherWidget()
+        }
         PulseWidget()
         UsageWidget()
         HermesTurnLiveActivity()
@@ -63,6 +69,7 @@ struct NewChatControl: ControlWidget {
     }
 }
 
+@available(iOS 17.0, *)
 private struct LauncherWidgetView: View {
     let entry: LauncherWidgetEntry
     let style: LauncherWidgetStyle
@@ -79,7 +86,7 @@ private struct LauncherWidgetView: View {
             default: mediumBody
             }
         }
-        .containerBackground(.background, for: .widget)
+        .widgetBackgroundCompat()
     }
 
     // MARK: Sizes

@@ -116,6 +116,7 @@ struct WidgetWorkspaceEntity: AppEntity {
     }
 }
 
+@available(iOS 17.0, *)
 struct WidgetConversationEntity: AppEntity {
     static let typeDisplayRepresentation = TypeDisplayRepresentation(name: "Conversation")
     static let defaultQuery = WidgetConversationEntityQuery()
@@ -174,6 +175,7 @@ struct WidgetWorkspaceEntityQuery: EntityQuery {
     }
 }
 
+@available(iOS 17.0, *)
 struct WidgetConversationEntityQuery: EntityQuery {
     @IntentParameterDependency<LauncherWidgetConfigurationIntent>(\.$workspace) var intent
     private let snapshotReader: @Sendable () -> WidgetSnapshot?
@@ -221,6 +223,7 @@ enum LauncherSmallAction: String, AppEnum {
     ]
 }
 
+@available(iOS 17.0, *)
 struct LauncherWidgetConfigurationIntent: WidgetConfigurationIntent {
     static let title: LocalizedStringResource = "Conduit Widget"
     static let description = IntentDescription("Choose a workspace and conversation for this widget.")

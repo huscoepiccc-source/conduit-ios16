@@ -2,6 +2,7 @@ import AppIntents
 import SwiftUI
 import WidgetKit
 
+@available(iOS 17.0, *)
 struct LauncherWidgetEntry: TimelineEntry {
     let date: Date
     let model: WidgetEntryModel
@@ -22,6 +23,7 @@ struct LauncherWidgetEntry: TimelineEntry {
     }
 }
 
+@available(iOS 17.0, *)
 struct LauncherTimelineProvider: AppIntentTimelineProvider {
     typealias Entry = LauncherWidgetEntry
     typealias Intent = LauncherWidgetConfigurationIntent

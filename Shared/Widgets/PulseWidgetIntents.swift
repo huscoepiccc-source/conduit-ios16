@@ -60,6 +60,7 @@ struct PulseWidgetLaterIntent: AppIntent {
 /// LiveActivityIntent in the app, starting it in the background when it
 /// isn't running. `PulseWidgetRunner` is the app's (AppState+PulseWidget);
 /// the widget's own is a stand-in that is never called.
+@available(iOS 17.0, *)
 struct PulseWidgetDoItIntent: LiveActivityIntent {
     static let title: LocalizedStringResource = "Do it"
     static let isDiscoverable = false

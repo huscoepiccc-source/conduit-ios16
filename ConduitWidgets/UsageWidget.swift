@@ -114,7 +114,7 @@ private struct UsageWidgetView: View {
             Spacer(minLength: 0)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .containerBackground(.background, for: .widget)
+        .widgetBackgroundCompat()
     }
 
     private var header: some View {
