@@ -40,6 +40,7 @@ RULES: list[tuple[re.Pattern[str], str]] = [
     (re.compile(r"\.defaultScrollAnchor\("), ".defaultScrollAnchorCompat("),
     (re.compile(r"\.scrollIndicatorsFlash\("), ".scrollIndicatorsFlashCompat("),
     (re.compile(r"\.scrollTargetLayout\("), ".scrollTargetLayoutCompat("),
+    (re.compile(r"\.navigationDestination\(item:"), ".navigationDestinationCompat(item:"),
     (re.compile(r"\bUnevenRoundedRectangle\b(?!Compat)"), "UnevenRoundedRectangleCompat"),
     # AVAudioApplication (iOS 17+) -> AudioApplicationCompat
     (re.compile(r"AVAudioApplication\.shared\.recordPermission"), "AudioApplicationCompat.recordPermission"),

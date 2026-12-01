@@ -1170,8 +1170,13 @@ struct KanbanView: View {
                     .scrollTargetLayoutCompat()
                     .padding(.bottom, 14)
                 }
-                .scrollTargetBehavior(.paging)
-                .scrollPosition(id: $scrolledColumn, anchor: .leading)
+                // conduit-ios16: paging and the scroll position are iOS 17+.
+                .compatModify { view in
+                    if #available(iOS 17.0, *) {
+                        view.scrollTargetBehavior(.paging)
+                            .scrollPosition(id: $scrolledColumn, anchor: .leading)
+                    } else { view }
+                }
                 .scrollBounceBehavior(.basedOnSize, axes: .vertical)
             } else {
                 ScrollView(.horizontal, showsIndicators: false) {
@@ -1187,8 +1192,12 @@ struct KanbanView: View {
                     .padding(.horizontal, layout == nil ? 2 : 0)
                     .padding(.bottom, 14)
                 }
-                .scrollTargetBehavior(.viewAligned)
-                .scrollPosition(id: $scrolledColumn, anchor: .leading)
+                .compatModify { view in
+                    if #available(iOS 17.0, *) {
+                        view.scrollTargetBehavior(.viewAligned)
+                            .scrollPosition(id: $scrolledColumn, anchor: .leading)
+                    } else { view }
+                }
                 // Sideways only, whatever a column holds.
                 .scrollBounceBehavior(.basedOnSize, axes: .vertical)
             }

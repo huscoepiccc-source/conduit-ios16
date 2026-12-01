@@ -130,7 +130,7 @@ struct CapabilityConnectorsTab: View {
         .sheet(item: $addTarget) { target in
             addSheet(target)
         }
-        .navigationDestination(item: $opened) { name in
+        .navigationDestinationCompat(item: $opened) { name in
             ConnectorDetailPage(name: name, store: store)
                 .v2TabBarClearance()
         }

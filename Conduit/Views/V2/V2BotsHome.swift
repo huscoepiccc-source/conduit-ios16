@@ -853,7 +853,57 @@ enum BotPortraitRoom: Equatable {
 /// its menu, drag it to move it, hold it over another to start a room.
 /// Shown once, under the bots, when there are two or more; it goes for good
 /// when it's closed, a bot is dragged, Reorder Bots opens or a room is begun.
-struct BotsHomeGesturesTip: Tip {
+///
+/// conduit-ios16: TipKit is iOS 17+. `BotsHomeGesturesTip` is a facade that
+/// forwards to the TipKit tip on iOS 17+ and shows nothing on iOS 16.
+enum BotsHomeGesturesTip {
+    /// Bots Home shows two or more bots, so there's something to arrange.
+    static var hasBotsToArrange: Bool {
+        get {
+            if #available(iOS 17.0, *) { return BotsHomeGesturesTipKit.hasBotsToArrange }
+            return false
+        }
+        set {
+            if #available(iOS 17.0, *) { BotsHomeGesturesTipKit.hasBotsToArrange = newValue }
+        }
+    }
+
+    /// UI tests and the App Store screenshots run without tips, and without
+    /// the inline hints that do a tip's job (the empty Group Chats' line),
+    /// so what they find stays put.
+    static var hiddenForTesting: Bool {
+        let environment = ProcessInfo.processInfo.environment
+        return environment["CONDUIT_UITEST"] == "1" || environment["CONDUIT_HIDE_TIPS"] == "1"
+    }
+
+    /// The person has used what the tip shows.
+    static func learned() {
+        if #available(iOS 17.0, *) {
+            BotsHomeGesturesTipKit().invalidate(reason: .actionPerformed)
+        }
+    }
+
+    /// The tip's inline view; nothing on iOS 16.
+    @MainActor @ViewBuilder
+    static func tipView() -> some View {
+        if #available(iOS 17.0, *) {
+            TipView(BotsHomeGesturesTipKit())
+        }
+    }
+
+    /// `Tips.configure()`, iOS 17+ only.
+    static func configureTips() {
+        if #available(iOS 17.0, *) {
+            if hiddenForTesting {
+                Tips.hideAllTipsForTesting()
+            }
+            try? Tips.configure()
+        }
+    }
+}
+
+@available(iOS 17.0, *)
+struct BotsHomeGesturesTipKit: Tip {
     /// Bots Home shows two or more bots, so there's something to arrange.
     @Parameter static var hasBotsToArrange: Bool = false
 
@@ -870,19 +920,6 @@ struct BotsHomeGesturesTip: Tip {
 
     var rules: [Rule] {
         [#Rule(Self.$hasBotsToArrange) { $0 == true }]
-    }
-
-    /// UI tests and the App Store screenshots run without tips, and without
-    /// the inline hints that do a tip's job (the empty Group Chats' line),
-    /// so what they find stays put.
-    static var hiddenForTesting: Bool {
-        let environment = ProcessInfo.processInfo.environment
-        return environment["CONDUIT_UITEST"] == "1" || environment["CONDUIT_HIDE_TIPS"] == "1"
-    }
-
-    /// The person has used what the tip shows.
-    static func learned() {
-        BotsHomeGesturesTip().invalidate(reason: .actionPerformed)
     }
 }
 
@@ -1743,7 +1780,9 @@ struct BotPortraitCell<MenuContent: View>: View {
                         .offset(x: 2, y: -2)
                         // One small nudge when it first shows, and when more
                         // comes to need the user.
-                        .symbolEffect(.bounce, options: .nonRepeating, value: count)
+                        .compatModify { view in
+                            if #available(iOS 17.0, *) { view.symbolEffect(.bounce, options: .nonRepeating, value: count) } else { view }
+                        }
                         .accessibilityHidden(true)
                 }
             }

@@ -536,11 +536,17 @@ struct ModelPickerView: View {
                 .submitLabel(.done)
                 .focused($searchFocused)
                 .onSubmit { pickHighlightedMatch() }
-                .onKeyPress(.downArrow) { moveHighlight(1) }
-                .onKeyPress(.upArrow) { moveHighlight(-1) }
-                .onKeyPress(.escape) {
-                    dismiss()
-                    return .handled
+                // conduit-ios16: hardware-keyboard keys are iOS 17+.
+                .compatModify { view in
+                    if #available(iOS 17.0, *) {
+                        view
+                            .onKeyPress(.downArrow) { moveHighlight(1) }
+                            .onKeyPress(.upArrow) { moveHighlight(-1) }
+                            .onKeyPress(.escape) {
+                                dismiss()
+                                return .handled
+                            }
+                    } else { view }
                 }
             if !searchQuery.isEmpty {
                 Button {
@@ -558,6 +564,7 @@ struct ModelPickerView: View {
         .background(rowFoundation, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 
+    @available(iOS 17.0, *)
     private func moveHighlight(_ step: Int) -> KeyPress.Result {
         guard keyboardDriven, searching else { return .ignored }
         let matches = searchMatches

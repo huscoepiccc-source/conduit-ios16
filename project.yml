@@ -86,6 +86,10 @@ targets:
       # (ImagePlaygroundPicture.swift); weak, since iOS 17 has no framework.
       - sdk: ImagePlayground.framework
         weak: true
+      # conduit-ios16: TipKit is iOS 17+ (BotsHomeGesturesTipKit); weak so
+      # Conduit still launches on iOS 16.
+      - sdk: TipKit.framework
+        weak: true
       # Lock Screen progress (LiveTurnActivities.swift); weak, since macOS
       # 14 has no ActivityKit for iPhone and iPad apps and Conduit didn't
       # launch there (issue 1877). Never touched on a Mac.

@@ -1748,7 +1748,9 @@ struct ComposerBar: View {
         HStack(spacing: 6) {
             Image(systemName: actionSymbol)
                 .font(.system(size: looksStopOnly ? 12 : 14, weight: .semibold))
-                .contentTransition(.symbolEffect(.replace))
+                .compatModify { view in
+                    if #available(iOS 17.0, *) { view.contentTransition(.symbolEffect(.replace)) } else { view }
+                }
             if let actionTitle {
                 Text(actionTitle)
                     .scaledFont(.caption.weight(.semibold))
@@ -2188,8 +2190,12 @@ struct ComposerBar: View {
                 .foregroundStyle(isCapturing ? Color.red : (looksAvailable ? Color.primary : Color.secondary))
                 // Pulses from the tap, so a start still waiting on
                 // permission or the microphone shows it's in flight.
-                .symbolEffect(.pulse, isActive: isActive && !reduceMotion)
-                .contentTransition(.symbolEffect(.replace))
+                .compatModify { view in
+                    if #available(iOS 17.0, *) {
+                        view.symbolEffect(.pulse, isActive: isActive && !reduceMotion)
+                            .contentTransition(.symbolEffect(.replace))
+                    } else { view }
+                }
                 .frame(width: Self.controlSize, height: Self.controlSize)
                 .contentShape(Self.controlHitShape)
         }

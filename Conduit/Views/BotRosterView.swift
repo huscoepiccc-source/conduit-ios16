@@ -85,7 +85,7 @@ struct BotRosterView: View {
     /// Folded category headings, by key, one per line (this device only).
     @AppStorage(BotCategories.foldedKey) private var foldedCategories = ""
     /// Bots Home's one tip on its gestures (BotsHomeGesturesTip).
-    private let gesturesTip = BotsHomeGesturesTip()
+    // conduit-ios16: the tip view comes from BotsHomeGesturesTip.tipView().
     @Environment(\.v2Shell) private var shell
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// V2's Bots tab: its title bar's "+" asks for a new bot here, and the
@@ -1709,7 +1709,7 @@ struct BotRosterView: View {
                 // used (BotsHomeGesturesTip); not while the search narrows,
                 // when nothing lifts.
                 if !BotSearch.isActive(botQuery) {
-                    TipView(gesturesTip)
+                    BotsHomeGesturesTip.tipView()
                         .padding(.horizontal, 16)
                         .padding(.bottom, 8)
                 }

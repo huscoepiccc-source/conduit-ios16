@@ -566,8 +566,12 @@ struct GroupRoomComposer: View {
             Image(systemName: isCapturing ? "mic.fill" : "mic")
                 .font(.system(size: 15, weight: .semibold))
                 .foregroundStyle(isCapturing ? Color.red : (canDictate ? Color.primary : Color.secondary))
-                .symbolEffect(.pulse, isActive: isDictationActive && !reduceMotion)
-                .contentTransition(.symbolEffect(.replace))
+                .compatModify { view in
+                    if #available(iOS 17.0, *) {
+                        view.symbolEffect(.pulse, isActive: isDictationActive && !reduceMotion)
+                            .contentTransition(.symbolEffect(.replace))
+                    } else { view }
+                }
                 .frame(width: controlSize, height: controlSize)
                 .contentShape(ComposerBar.controlHitShape)
         }

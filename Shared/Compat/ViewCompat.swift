@@ -90,3 +90,26 @@ extension ToolbarItemPlacement {
         #endif
     }
 }
+
+extension View {
+    /// `navigationDestination(item:destination:)` (iOS 17+); on iOS 16 the
+    /// same push through `navigationDestination(isPresented:)`.
+    @ViewBuilder
+    func navigationDestinationCompat<D: Hashable, C: View>(
+        item: Binding<D?>,
+        @ViewBuilder destination: @escaping (D) -> C
+    ) -> some View {
+        if #available(iOS 17.0, macOS 14.0, watchOS 10.0, tvOS 17.0, *) {
+            navigationDestination(item: item, destination: destination)
+        } else {
+            navigationDestination(isPresented: Binding(
+                get: { item.wrappedValue != nil },
+                set: { if !$0 { item.wrappedValue = nil } }
+            )) {
+                if let value = item.wrappedValue {
+                    destination(value)
+                }
+            }
+        }
+    }
+}

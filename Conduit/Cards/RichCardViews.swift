@@ -729,7 +729,9 @@ struct RichPlacesCarousel: View {
                 }
                 .scrollTargetLayoutCompat()
             }
-            .scrollTargetBehavior(.viewAligned)
+            .compatModify { view in
+                if #available(iOS 17.0, *) { view.scrollTargetBehavior(.viewAligned) } else { view }
+            }
             .scrollClipDisabledCompat()
         }
         .sheet(item: $opened) { place in
@@ -845,8 +847,74 @@ struct RichMapScreen: View {
         self.mode = mode
     }
 
+    /// conduit-ios16: the map before iOS 17's MapKit for SwiftUI, panned
+    /// from where it first fit the places.
+    @State private var legacyRegion: MKCoordinateRegion?
+
+    private struct LegacyPin: Identifiable {
+        let id: Int
+        let coordinate: CLLocationCoordinate2D
+        let symbol: String
+    }
+
     var body: some View {
         NavigationStack {
+            placesMap
+            .safeAreaInset(edge: .bottom) {
+                if let selected = selectedMatch {
+                    selectedPanel(selected)
+                }
+            }
+            .navigationTitle(Text(verbatim: title ?? ""))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { dismiss() }
+                }
+            }
+            .onAppear {
+                if places.count == 1 || selection == nil { selection = places.first(where: { match($0) != nil })?.index }
+            }
+            .task(id: selection) { await lookAround() }
+        }
+    }
+
+    @ViewBuilder
+    private var placesMap: some View {
+        if #available(iOS 17.0, *) {
+            modernMap
+        } else {
+            legacyMap
+        }
+    }
+
+    /// conduit-ios16: iOS 16's Map. No route line or map controls there;
+    /// a tap on a pin selects it as on iOS 17.
+    private var legacyMap: some View {
+        let pins = places.compactMap { place in
+            match(place).map { LegacyPin(id: place.index, coordinate: $0.coordinate, symbol: $0.symbol) }
+        }
+        let fitted = RichMapSnapshot.region(fitting: pins.map(\.coordinate), route: route?.polyline)
+        let region = Binding(get: { legacyRegion ?? fitted }, set: { legacyRegion = $0 })
+        return Map(coordinateRegion: region, showsUserLocation: RichPlaceLookup.canUseLocation, annotationItems: pins) { pin in
+            MapAnnotation(coordinate: pin.coordinate) {
+                Button {
+                    selection = pin.id
+                } label: {
+                    Image(systemName: pin.symbol)
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(.white)
+                        .frame(width: 30, height: 30)
+                        .background(Circle().fill(Color.conduitAccent))
+                        .overlay(Circle().strokeBorder(.white, lineWidth: selection == pin.id ? 3 : 1.5))
+                }
+                .buttonStyle(.plain)
+            }
+        }
+    }
+
+    @available(iOS 17.0, *)
+    private var modernMap: some View {
             Map(initialPosition: initialPosition, selection: $selection) {
                 ForEach(places, id: \.index) { place in
                     if let match = match(place) {
@@ -868,25 +936,9 @@ struct RichMapScreen: View {
                 MapCompass()
                 MapScaleView()
             }
-            .safeAreaInset(edge: .bottom) {
-                if let selected = selectedMatch {
-                    selectedPanel(selected)
-                }
-            }
-            .navigationTitle(Text(verbatim: title ?? ""))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
-                }
-            }
-            .onAppear {
-                if places.count == 1 || selection == nil { selection = places.first(where: { match($0) != nil })?.index }
-            }
-            .task(id: selection) { await lookAround() }
-        }
     }
 
+    @available(iOS 17.0, *)
     private var initialPosition: MapCameraPosition {
         let coordinates = places.compactMap { matches[$0.index]?.coordinate }
         guard !coordinates.isEmpty else { return .automatic }

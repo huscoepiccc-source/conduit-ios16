@@ -263,7 +263,7 @@ private struct PulsesWhileActive: ViewModifier {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     func body(content: Content) -> some View {
-        if isOn, !reduceMotion {
+        if isOn, !reduceMotion, #available(iOS 17.0, *) {
             content.symbolEffect(.pulse, options: .repeating)
         } else {
             content

@@ -32,10 +32,8 @@ final class ConduitAppDelegate: NSObject, UIApplicationDelegate, UNUserNotificat
         NotificationCategories.register()
         // Bots Home's tip (BotsHomeGesturesTip), hidden in UI tests and
         // the App Store screenshots.
-        if BotsHomeGesturesTip.hiddenForTesting {
-            Tips.hideAllTipsForTesting()
-        }
-        try? Tips.configure()
+        // conduit-ios16: TipKit only on iOS 17+.
+        BotsHomeGesturesTip.configureTips()
         // Set up before launch returns: a call the Apple Watch starts can
         // launch Conduit in the background, and its message waits on this.
         MainActor.assumeIsolated {

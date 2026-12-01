@@ -28,7 +28,17 @@ final class LocationBackgroundMonitor: NSObject, CLLocationManagerDelegate {
 
     private let manager = CLLocationManager()
     private var callManager: CLLocationManager?
-    private var monitor: CLMonitor?
+    /// conduit-ios16: CLMonitor is iOS 17+, so it's kept untyped here and
+    /// read through `monitor`; iOS 16 watches the places as CLCircularRegions
+    /// (`syncPlacesWithRegions`).
+    private var monitorBox: AnyObject?
+    @available(iOS 17.0, *)
+    private var monitor: CLMonitor? {
+        get { monitorBox as? CLMonitor }
+        set { monitorBox = newValue }
+    }
+    /// Region identifiers' prefix on iOS 16, so only ours are removed.
+    nonisolated static let regionPrefix = "conduitPlace."
     private var eventsTask: Task<Void, Never>?
     private var configuring: Task<Void, Never>?
     private var visitsOn = false
@@ -89,6 +99,10 @@ final class LocationBackgroundMonitor: NSObject, CLLocationManagerDelegate {
     // MARK: Saved places
 
     private func syncPlaces(_ places: [LocationSavedPlace]) async {
+        guard #available(iOS 17.0, *) else {
+            syncPlacesWithRegions(places)
+            return
+        }
         // Only a hash goes in UserDefaults (which is backed up): the saved
         // places' coordinates stay in the backup-excluded config.json.
         let digest = Self.monitoredDigest(places)
@@ -110,6 +124,30 @@ final class LocationBackgroundMonitor: NSObject, CLLocationManagerDelegate {
         }
     }
 
+    /// conduit-ios16: the saved places as region monitoring (iOS 16).
+    private func syncPlacesWithRegions(_ places: [LocationSavedPlace]) {
+        let digest = Self.monitoredDigest(places)
+        guard UserDefaults.standard.string(forKey: Self.monitoredDigestKey) != digest else { return }
+        for region in manager.monitoredRegions where region.identifier.hasPrefix(Self.regionPrefix) {
+            manager.stopMonitoring(for: region)
+        }
+        for place in places.prefix(LocationSavedPlace.maxCount) {
+            let region = CLCircularRegion(
+                center: place.coordinate,
+                radius: min(place.radius, manager.maximumRegionMonitoringDistance),
+                identifier: Self.regionPrefix + place.id
+            )
+            region.notifyOnEntry = true
+            region.notifyOnExit = true
+            manager.startMonitoring(for: region)
+        }
+        if places.isEmpty {
+            UserDefaults.standard.removeObject(forKey: Self.monitoredDigestKey)
+        } else {
+            UserDefaults.standard.set(digest, forKey: Self.monitoredDigestKey)
+        }
+    }
+
     /// SHA-256 of what the monitor watches, to tell when it changed.
     nonisolated static func monitoredDigest(_ places: [LocationSavedPlace]) -> String {
         let plain = places.prefix(LocationSavedPlace.maxCount)
@@ -120,6 +158,7 @@ final class LocationBackgroundMonitor: NSObject, CLLocationManagerDelegate {
 
     /// The one monitor, opened by name so a background relaunch gets the
     /// events that woke it.
+    @available(iOS 17.0, *)
     private func placesMonitor() async -> CLMonitor {
         if let monitor { return monitor }
         let created = await CLMonitor(Self.monitorName)
@@ -142,6 +181,7 @@ final class LocationBackgroundMonitor: NSObject, CLLocationManagerDelegate {
         return created
     }
 
+    @available(iOS 17.0, *)
     private func handle(_ event: CLMonitor.Event) {
         switch event.state {
         case .satisfied: placeStateChanged?(event.identifier, true, event.date)
@@ -221,4 +261,17 @@ final class LocationBackgroundMonitor: NSObject, CLLocationManagerDelegate {
     }
 
     nonisolated func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {}
+
+    // conduit-ios16: saved places as regions on iOS 16.
+    nonisolated func locationManager(_ manager: CLLocationManager, didEnterRegion region: CLRegion) {
+        guard region.identifier.hasPrefix(Self.regionPrefix) else { return }
+        let id = String(region.identifier.dropFirst(Self.regionPrefix.count))
+        Task { @MainActor in self.placeStateChanged?(id, true, Date()) }
+    }
+
+    nonisolated func locationManager(_ manager: CLLocationManager, didExitRegion region: CLRegion) {
+        guard region.identifier.hasPrefix(Self.regionPrefix) else { return }
+        let id = String(region.identifier.dropFirst(Self.regionPrefix.count))
+        Task { @MainActor in self.placeStateChanged?(id, false, Date()) }
+    }
 }

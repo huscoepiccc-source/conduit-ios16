@@ -57,7 +57,14 @@ final class PulseSpotWatcher {
     var hasMonitor: () -> Bool = { UserDefaults.standard.bool(forKey: PulseSpotWatcher.monitoredKey) }
 
     private let save: (PulseSpotState) -> Void
-    private var monitor: CLMonitor?
+    /// conduit-ios16: CLMonitor is iOS 17+; on iOS 16 Pulse's spots aren't
+    /// watched (a beta feature), so `syncMonitor` does nothing there.
+    private var monitorBox: AnyObject?
+    @available(iOS 17.0, *)
+    private var monitor: CLMonitor? {
+        get { monitorBox as? CLMonitor }
+        set { monitorBox = newValue }
+    }
     private var eventsTask: Task<Void, Never>?
     private var work: Task<Void, Never>?
 
@@ -75,7 +82,7 @@ final class PulseSpotWatcher {
     func configure(enabled: Bool, savedPlaces: Int) {
         room = enabled ? max(0, min(Self.maxSpots, Self.conditionLimit - min(savedPlaces, Self.conditionLimit))) : 0
         guard watching else {
-            if state != PulseSpotState() || monitor != nil || hasMonitor() {
+            if state != PulseSpotState() || monitorBox != nil || hasMonitor() {
                 state = PulseSpotState()
                 save(state)
                 queue { await $0.syncMonitor() }
@@ -231,6 +238,7 @@ final class PulseSpotWatcher {
 
     private func syncMonitor() async {
         expire()
+        guard #available(iOS 17.0, *) else { return }
         if state.spots.isEmpty, monitor == nil, !hasMonitor() { return }
         let monitor = await spotsMonitor()
         let wanted = Dictionary(state.spots.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
@@ -250,6 +258,7 @@ final class PulseSpotWatcher {
 
     /// The one monitor, opened by name so a background relaunch gets the
     /// events that woke it.
+    @available(iOS 17.0, *)
     private func spotsMonitor() async -> CLMonitor {
         if let monitor { return monitor }
         let created = await CLMonitor(Self.monitorName)
@@ -271,6 +280,7 @@ final class PulseSpotWatcher {
         return created
     }
 
+    @available(iOS 17.0, *)
     func handle(identifier: String, state condition: CLMonitor.Event.State, at date: Date) {
         let inside: Bool
         switch condition {
