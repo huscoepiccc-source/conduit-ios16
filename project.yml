@@ -55,6 +55,10 @@ targets:
       - path: Conduit
         excludes:
           - "Resources/AlternateIcons/**"
+          # conduit-ios16: an App Shortcuts String Catalog is iOS 17+ only;
+          # Conduit/AppShortcutsLegacy/*.lproj/AppShortcuts.strings carries
+          # the same phrases (scripts/ios16/appshortcuts_strings.py).
+          - "AppShortcuts.xcstrings"
       - path: Conduit/Resources/AlternateIcons
         buildPhase: resources
       # End-to-end encrypted notifications (#431), shared with the

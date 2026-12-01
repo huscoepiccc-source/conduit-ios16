@@ -65,6 +65,7 @@
 | `Conduit/Views/Components/ReturnKeyTextView.swift` | `inlinePredictionType`（17） | 禁用 | 没有行内输入预测（iOS 16 本来就没有） |
 | `Conduit/Voice/IPhoneVoices.swift` 等 | `availableVoicesDidChangeNotification`、`voiceTraits`（17） | 降级 | 新装的语音要重新打开设置页才出现；不过滤“趣味语音” |
 | `ConduitWidgets/HermesTurnLiveActivity.swift` | `Text` 拼接里的 `.foregroundStyle`（17） | Shim | `.foregroundColor` |
+| `Conduit/AppShortcuts.xcstrings` | App Shortcuts 用 String Catalog（17） | Shim | `project.yml` 排除；`scripts/ios16/appshortcuts_strings.py` 生成 `Conduit/AppShortcutsLegacy/*.lproj/AppShortcuts.strings`（14 种语言），**上游改了 Siri 短语后要重跑** |
 | `project.yml` | Watch 应用 | 禁用 | 不嵌入（D-003） |
 
 ## C. 已由上游自己做了 `#available` 判断的（无需改动）

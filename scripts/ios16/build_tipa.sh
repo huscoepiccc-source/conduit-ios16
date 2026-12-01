@@ -32,6 +32,7 @@ if [ "$DO_BUILD" = 1 ]; then
 
   echo "== codemod check"
   python3 scripts/ios16/codemod.py --check
+  python3 scripts/ios16/appshortcuts_strings.py --check
 
   echo "== xcodegen"
   xcodegen generate
