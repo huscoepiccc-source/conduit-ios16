@@ -258,7 +258,7 @@ struct GroupRoomPortrait: View {
         // (Eric, 2026-11-06); then it's over its own tile.
         // Dropped back on its own tile, it's taken here and left where it
         // was, so the grid around it never reads it as a drop at the end.
-        .onChange(of: dropTarget) { _, over in
+        .onChangeCompat(of: dropTarget) { _, over in
             slide?.cancel()
             slide = nil
             // The drop ends the hover before it lands, so `placed` outlives
@@ -1485,12 +1485,12 @@ struct BotPortraitCell<MenuContent: View>: View {
         // read catching up, or a switch onto another whose bot of the same
         // name has more ready, isn't a result coming back (Eric, 2026-11-16:
         // opening a far bot flashed another bot's ring).
-        .onChange(of: ReadyCount(dashboardID: appState.activeDashboardID, snapshot: work.snapshot(bot.name))) { old, new in
+        .onChangeCompat(of: ReadyCount(dashboardID: appState.activeDashboardID, snapshot: work.snapshot(bot.name))) { old, new in
             if old.dashboardID == new.dashboardID, !old.isKept, let was = old.count, let now = new.count, now > was {
                 noteFinished()
             }
         }
-        .onChange(of: isShown) { _, shown in
+        .onChangeCompat(of: isShown) { _, shown in
             if shown && finishPending { noteFinished() }
         }
     }
@@ -1984,7 +1984,7 @@ struct BotOverviewSheet: View {
             await appState.runBotsHomeLiveStatus(bots: [profile], key: "overview")
         }
         // A workstream opened from its list shows its own chat.
-        .onChange(of: appState.activeSessionId) { _, _ in onClose() }
+        .onChangeCompat(of: appState.activeSessionId) { _, _ in onClose() }
         .sheet(item: $screenTarget) { target in
             BotScreenSheet(target: target)
                 .environmentObject(appState)
@@ -2321,7 +2321,7 @@ struct BotZoomDestination: ViewModifier {
                 content
             }
         }
-        .onChange(of: appState.botZoom.landed ? armed : nil, initial: true) { _, landed in
+        .onChangeCompat(of: appState.botZoom.landed ? armed : nil, initial: true) { _, landed in
             if let landed { landedSource = landed }
         }
     }

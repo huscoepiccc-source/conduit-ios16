@@ -234,7 +234,7 @@ struct ConduitPluginSettingsDetail: View {
         .notifierPluginUpdateConfirmation(isPresented: $confirming, install: isInstall(status))
         // The one-time manual update, and turning on an unserved copy: their
         // steps open by themselves.
-        .onChange(of: status.needsManualUpdate(after: update) || status.isNotServed
+        .onChangeCompat(of: status.needsManualUpdate(after: update) || status.isNotServed
                    || (status.isManaged && status.state == .predatesCapabilities), initial: true) { _, needed in
             if needed { showsCommands = true }
         }
@@ -675,7 +675,7 @@ struct NotifierPluginUpdateStatusView: View {
             }
         }
         // Held by the row, so only once it shows.
-        .onChange(of: appState.activeNotifierPluginUpdate) { previous, state in
+        .onChangeCompat(of: appState.activeNotifierPluginUpdate) { previous, state in
             let before = Self.row(for: previous, plugin: appState.notifierPlugin)
             guard let row = Self.row(for: state, plugin: appState.notifierPlugin),
                   row.title != before?.title || row.detail != before?.detail else { return }

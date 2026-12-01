@@ -62,7 +62,7 @@ struct AuthorityQueueDock: View {
         .padding(.horizontal, 12)
         .padding(.bottom, shows ? 6 : 0)
         .animation(ConduitMotion.ease(reduceMotion: reduceMotion), value: store.rows)
-        .onChange(of: store.notice) {
+        .onChangeCompat(of: store.notice) {
             if let notice = store.notice { UIAccessibility.post(notification: .announcement, argument: notice) }
         }
         .alert("Edit queued message", isPresented: editingBinding) {

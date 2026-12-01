@@ -206,7 +206,7 @@ struct PresentedConfirmPanel: View {
                 .focused($insteadFocused)
                 .padding(12)
                 .background(Color.primary.opacity(0.05), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                .onChange(of: instead) { _, text in
+                .onChangeCompat(of: instead) { _, text in
                     if text.count > PresentedScreensSync.maxEditText {
                         instead = String(text.prefix(PresentedScreensSync.maxEditText))
                     }

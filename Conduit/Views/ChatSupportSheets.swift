@@ -68,7 +68,7 @@ struct GatewayDiagnosticsSheet: View {
                 }
             }
             if placement != .signIn {
-                ToolbarItemGroup(placement: .topBarTrailing) {
+                ToolbarItemGroup(placement: .topBarTrailingCompat) {
                     Button { confirmingRestart = true } label: {
                         Image(systemName: "restart")
                     }
@@ -96,7 +96,7 @@ struct GatewayDiagnosticsSheet: View {
         // A reconnect (Retry, or a gateway restart coming back) or a drop
         // while the page is open reads the gateway again, so the summary
         // and the sections under it agree.
-        .onChange(of: appState.isConnected) { _, _ in
+        .onChangeCompat(of: appState.isConnected) { _, _ in
             guard placement != .signIn else { return }
             Task { await appState.refreshGatewayDiagnostics() }
         }
@@ -104,7 +104,7 @@ struct GatewayDiagnosticsSheet: View {
         // Settings > Connection, reads what the gateway did: the socket goes
         // through the dashboard and usually stays up, so the line above
         // rarely fires for one.
-        .onChange(of: appState.activeGatewayRestart.isInProgress) { _, inProgress in
+        .onChangeCompat(of: appState.activeGatewayRestart.isInProgress) { _, inProgress in
             guard placement != .signIn, !inProgress else { return }
             Task { await appState.refreshGatewayDiagnostics() }
         }
@@ -264,7 +264,7 @@ struct WorkspaceSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbarBackground(.hidden, for: .navigationBar)
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItem(placement: .topBarTrailingCompat) {
                     Button("Done") { dismiss() }
                 }
             }
@@ -289,7 +289,7 @@ struct DelegateAgentsSheet: View {
                             Text(activeSummary).scaledFont(.footnote).foregroundStyle(.secondary)
                         }
                         if appState.delegateAgents.isEmpty {
-                            ContentUnavailableView("No delegate agents", systemImage: "person.2.slash", description: Text("Delegate activity for this conversation will appear here."))
+                            ContentUnavailableViewCompat("No delegate agents", systemImage: "person.2.slash", description: Text("Delegate activity for this conversation will appear here."))
                                 .padding(.top, 44)
                         } else {
                             ForEach(appState.delegateAgents) { agent in
@@ -611,7 +611,7 @@ private struct DelegateAgentTailSheet: View {
                             } else if !loaded {
                                 ProgressView().frame(maxWidth: .infinity).padding(.top, 44)
                             } else {
-                                ContentUnavailableView(
+                                ContentUnavailableViewCompat(
                                     failed ? AppLocalization.string("Couldn't load output", table: .chat) : AppLocalization.string("No output yet", table: .chat),
                                     systemImage: "text.alignleft",
                                     description: Text(failed ? AppLocalization.string("Hermes didn't send this agent's output.", table: .chat) : AppLocalization.string("Output appears here once the agent writes some.", table: .chat))
@@ -623,11 +623,11 @@ private struct DelegateAgentTailSheet: View {
                         .padding(16)
                     }
                     .simultaneousGesture(DragGesture().onChanged { _ in following = false })
-                    .onChange(of: tail) { _, _ in
+                    .onChangeCompat(of: tail) { _, _ in
                         if following { proxy.scrollTo("end", anchor: .bottom) }
                     }
                     .toolbar {
-                        ToolbarItem(placement: .topBarLeading) {
+                        ToolbarItem(placement: .topBarLeadingCompat) {
                             if !following {
                                 Button {
                                     following = true

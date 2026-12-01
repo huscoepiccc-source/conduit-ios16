@@ -140,7 +140,7 @@ struct RootView: View {
         } message: { confirmation in
             Text(verbatim: NewChatLinkConfirmation.preview(of: confirmation.text))
         }
-        .onChange(of: scenePhase) { _, newPhase in
+        .onChangeCompat(of: scenePhase) { _, newPhase in
             // Only the primary window drives the process-wide lifecycle: a
             // transient duplicate window's .background must never suspend a
             // conversation the primary window still presents. A chat
@@ -341,7 +341,7 @@ struct MainView: View {
         }
         // A voice conversation on screen keeps the backdrop drifting, as a
         // running turn does (InteractionIdleState).
-        .onChange(of: isVoiceConversationShown, initial: true) { _, shown in
+        .onChangeCompat(of: isVoiceConversationShown, initial: true) { _, shown in
             InteractionIdleState.shared.setVoiceConversationShown(shown)
         }
         // Sign-out swaps this view out with a sheet possibly still up.
@@ -494,12 +494,12 @@ struct MainView: View {
         }
         // The drawer shell doesn't keep the record current: drop it, so
         // turning V2 back on later doesn't open an old chat.
-        .onChange(of: useV2Shell) { _, usesV2 in
+        .onChangeCompat(of: useV2Shell) { _, usesV2 in
             if !usesV2 { conversationOnLeave = "" }
         }
         .background(windowWidthReader)
         .onPreferenceChange(MainViewWindowWidthKey.self) { availableWindowWidth = $0 }
-        .onChange(of: isPersistentSidebarActive) { _, persistentActive in
+        .onChangeCompat(of: isPersistentSidebarActive) { _, persistentActive in
             // Hard invariant: the persistent layout must never coexist with
             // showSidebar == true — that flag suppresses streaming/reasoning
             // publication. A resize, rotation, or the Appearance toggle can
@@ -509,7 +509,7 @@ struct MainView: View {
         // Back to the list (V2) or the drawer opening covers the chat: the
         // list reads the catalog again, so a conversation started in that
         // chat, or a turn that ran there, shows without a pull to refresh.
-        .onChange(of: appState.showSidebar) { _, covered in
+        .onChangeCompat(of: appState.showSidebar) { _, covered in
             if covered { appState.refreshCatalogAfterLeavingChat() }
         }
         .task(id: voiceCapabilityRefreshKey) {
@@ -523,7 +523,7 @@ struct MainView: View {
             appState.requestPreferredReturnSurfaceForColdLaunch()
             presentPreferredReturnSurfaceIfNeeded()
         }
-        .onChange(of: appState.preferredReturnSurfaceRequest) { _, _ in
+        .onChangeCompat(of: appState.preferredReturnSurfaceRequest) { _, _ in
             presentPreferredReturnSurfaceIfNeeded()
         }
         // A widget's New Chat or Talk asks Settings out of the way
@@ -531,12 +531,12 @@ struct MainView: View {
         // The sheet's pages belong to the dashboard it opened on, as the
         // V2 tab's start over on a switch (V2SettingsTab): a switch made
         // under it, by a notification's route, closes it (issue 2016).
-        .onChange(of: appState.activeDashboardID) { _, _ in
+        .onChangeCompat(of: appState.activeDashboardID) { _, _ in
             shouldPresentSettingsAfterSidebarDismissal = false
             settingsOpensAt = nil
             settingsPresentation = nil
         }
-        .onChange(of: appState.settingsDismissRequest) { _, _ in
+        .onChangeCompat(of: appState.settingsDismissRequest) { _, _ in
             // A drawer closing on its way to Settings doesn't open it either.
             shouldPresentSettingsAfterSidebarDismissal = false
             settingsOpensAt = nil
@@ -557,7 +557,7 @@ struct MainView: View {
         .sheet(isPresented: $showsKeyboardShortcuts) {
             KeyboardShortcutsSheet()
         }
-        .onChange(of: appState.settingsLinkRequest) { _, page in
+        .onChangeCompat(of: appState.settingsLinkRequest) { _, page in
             // V2 opens the page in its Settings tab (V2Shell).
             guard !useV2Shell, let page else { return }
             appState.settingsLinkRequest = nil
@@ -566,7 +566,7 @@ struct MainView: View {
         // A file path tapped in a reply: V2 shows a chat's in its
         // Artifacts; a group room (no Artifacts) and the drawer shell
         // show the Folder on its own.
-        .onChange(of: appState.workspaceReveal?.id) { _, id in
+        .onChangeCompat(of: appState.workspaceReveal?.id) { _, id in
             guard id != nil, !useV2Shell || appState.activeRoomSurface != nil else { return }
             appState.showWorkspaceSheet = true
         }
@@ -693,7 +693,7 @@ struct MainView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbarBackground(.hidden, for: .navigationBar)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
+                ToolbarItem(placement: .topBarLeadingCompat) {
                     // An open room supplies its own leading Leave button; a
                     // second leading control would be ambiguous. The edge
                     // swipe still opens the sidebar.
@@ -720,7 +720,7 @@ struct MainView: View {
                             onDelete: { chatTitlePendingDeletion = $0 }
                         )
                     }
-                    ToolbarItem(placement: .topBarTrailing) {
+                    ToolbarItem(placement: .topBarTrailingCompat) {
                         Button {
                             Task { await appState.refreshActiveSession() }
                         } label: {
@@ -741,18 +741,18 @@ struct MainView: View {
                         .accessibilityLabel("Refresh conversation")
                     }
                 }
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItem(placement: .topBarTrailingCompat) {
                     ConnectionStatusIndicator()
                 }
             }
         }
         // A prompt over the chat holds its read clear, and closing it, or a
         // sheet over the chat, clears what came in under it (#1579).
-        .onChange(of: chatTitlePendingRename != nil || chatTitlePendingDeletion != nil) { _, covered in
+        .onChangeCompat(of: chatTitlePendingRename != nil || chatTitlePendingDeletion != nil) { _, covered in
             appState.chatCoveredBySheet = covered
             if !covered { appState.clearShownChatNotifications() }
         }
-        .onChange(of: appState.isModalSheetPresented) { _, presented in
+        .onChangeCompat(of: appState.isModalSheetPresented) { _, presented in
             if !presented { appState.clearShownChatNotifications() }
         }
         .onDisappear { appState.chatCoveredBySheet = false }

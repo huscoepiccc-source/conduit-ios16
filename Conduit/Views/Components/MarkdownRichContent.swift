@@ -521,7 +521,7 @@ struct RichBudgetedMarkdownBody: View {
         .onAppear {
             selectionCoordinator.replaceSegments(selectionSegments, revision: source)
         }
-        .onChange(of: source) { _, _ in
+        .onChangeCompat(of: source) { _, _ in
             selectionCoordinator.replaceSegments(selectionSegments, revision: source)
         }
         #if DEBUG

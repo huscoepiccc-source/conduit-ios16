@@ -88,13 +88,13 @@ struct ConnectionCard: View {
             }
             .padding(16)
             .chatCard(cornerRadius: 22, tint: tint(card).opacity(0.08))
-            .onChange(of: card.settled) { _, settled in
+            .onChangeCompat(of: card.settled) { _, settled in
                 guard settled else { return }
                 drafts = [:]
                 browser = nil
                 browserUp = false
             }
-            .onChange(of: card.targets.filter(\.resolved).map(\.name)) { _, resolved in
+            .onChangeCompat(of: card.targets.filter(\.resolved).map(\.name)) { _, resolved in
                 for name in resolved { drafts[name] = nil }
                 // The sign-in finished: Safari goes, as on the Apps page.
                 if !opened.isDisjoint(with: resolved) {

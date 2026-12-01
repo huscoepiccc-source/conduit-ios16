@@ -224,6 +224,6 @@ struct ModelVisibilityEditorPage: View {
             started = true
             visibility = appState.modelVisibility
         }
-        .onChange(of: visibility) { _, next in appState.saveModelVisibility(next) }
+        .onChangeCompat(of: visibility) { _, next in appState.saveModelVisibility(next) }
     }
 }

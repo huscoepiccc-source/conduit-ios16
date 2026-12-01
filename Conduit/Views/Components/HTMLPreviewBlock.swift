@@ -820,7 +820,7 @@ struct HTMLPreviewSheet: View {
             .ignoresSafeArea(edges: .bottom)
             .navigationTitle(Text(verbatim: name))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("Done") { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .topBarTrailingCompat) { Button("Done") { dismiss() } } }
         }
     }
 }

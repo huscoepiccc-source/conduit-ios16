@@ -90,7 +90,7 @@ private struct RoomLinkNameField: View {
                 .submitLabel(.done)
                 .padding(10)
                 .background(Color.primary.opacity(0.06), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                .onChange(of: name) { _, typed in
+                .onChangeCompat(of: name) { _, typed in
                     if typed.count > RoomLinkName.maxLength { name = String(typed.prefix(RoomLinkName.maxLength)) }
                 }
             Text(verbatim: caption)

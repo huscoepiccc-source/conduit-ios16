@@ -91,7 +91,7 @@ struct KanbanTaskComposerView: View {
                 }
             }
             .onAppear(perform: seedWorkspaceFromBoard)
-            .onChange(of: boardMetadata?.defaultWorkspaceKind) { _, _ in
+            .onChangeCompat(of: boardMetadata?.defaultWorkspaceKind) { _, _ in
                 seedWorkspaceFromBoard()
             }
             .sheet(isPresented: $showModelSheet) {

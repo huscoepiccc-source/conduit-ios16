@@ -50,7 +50,7 @@ struct ShareDraftSheet: View {
             // list that scrolls however many there are (#1747).
             Form { leftOut }
         case .failed(let message):
-            ContentUnavailableView {
+            ContentUnavailableViewCompat {
                 Label {
                     Text(verbatim: message)
                 } icon: {

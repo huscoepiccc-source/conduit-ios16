@@ -393,7 +393,7 @@ struct DelegationRoutingSettings: View {
             }
         }
         .padding(.vertical, 2)
-        .onChange(of: describing) { previous, _ in
+        .onChangeCompat(of: describing) { previous, _ in
             if previous == name { commitDescription(name) }
         }
     }

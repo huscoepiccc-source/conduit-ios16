@@ -306,7 +306,7 @@ struct V2ConversationScreen: View {
                 }
                 // The same id opened on another combined dashboard: the panel
                 // reads that chat's artifacts, not the one it was opened beside.
-                .onChange(of: appState.farChat) { _, far in
+                .onChangeCompat(of: appState.farChat) { _, far in
                     sidePanelIDs = appState.activeChatArtifactSessionIDs
                     sidePanelFar = far
                 }
@@ -345,7 +345,7 @@ struct V2ConversationScreen: View {
                     // An iPhone turned sideways for a bot's screen in full
                     // screen keeps its Work panel where it was: moving it
                     // closed the screen opened from it.
-                    .onChange(of: proxy.size.width) { _, width in
+                    .onChangeCompat(of: proxy.size.width) { _, width in
                         screenWidth = holdsWidth
                             ? InterfaceOrientationGate.layoutWidth(live: width, kept: screenWidth) : width
                     }
@@ -361,14 +361,14 @@ struct V2ConversationScreen: View {
                     // The chat open before's Work closes under a Bot Chat
                     // on its way, and doesn't come back over the one that
                     // lands. (Here, off the screen's long modifier chain.)
-                    .onChange(of: appState.botChatComingOverAnother) { _, coming in
+                    .onChangeCompat(of: appState.botChatComingOverAnother) { _, coming in
                         if coming != nil { workPanelOpen = false }
                     }
             }
         }
         // A file path tapped in a reply: the Folder tab beside the chat, or
         // in the chat's Artifacts sheet on a phone. The tab takes the path.
-        .onChange(of: appState.workspaceReveal?.id) { _, id in
+        .onChangeCompat(of: appState.workspaceReveal?.id) { _, id in
             guard id != nil, appState.activeRoomSurface == nil else { return }
             openArtifacts(tab: .folder)
         }
@@ -383,7 +383,7 @@ struct V2ConversationScreen: View {
         }
         // With "Chat popped" and "Bots shown", a pop's steps on a trace.
         .onDisappear { ResponsivenessSignposts.signposter.emitEvent("Conversation disappeared") }
-        .onChange(of: watchedChat) { old, new in
+        .onChangeCompat(of: watchedChat) { old, new in
             let opened = old.openChat != new.openChat
             // The swap is heard of as the transcript draws the other chat,
             // so its slide is asked for before its rows land; the open
@@ -441,7 +441,7 @@ struct V2ConversationScreen: View {
         // The bot's overview and Edit Bot cover the chat too, and a room's
         // settings, info, picture picker and disband prompt cover the room
         // (issue 2064).
-        .onChange(of: screenTarget != nil || artifactSessionIDs != nil || chatTitlePendingRename != nil
+        .onChangeCompat(of: screenTarget != nil || artifactSessionIDs != nil || chatTitlePendingRename != nil
                   || chatTitlePendingDeletion != nil || editedBot != nil
                   || (workPanelOpen && !fitsSidePanel && workProfile != nil)
                   || showsRoomSettings || showsRoomInfo || confirmsRoomDisband || roomCopyPendingDelete != nil
@@ -515,7 +515,7 @@ struct V2ConversationScreen: View {
         ))
         // Group Settings asked for from a room's tile on Bots Home: once
         // that room is open here and Hermes has read its settings.
-        .onChange(of: roomSettingsKey, initial: true) { _, _ in showRequestedRoomSettings() }
+        .onChangeCompat(of: roomSettingsKey, initial: true) { _, _ in showRequestedRoomSettings() }
     }
 
     private var roomSettingsKey: String {
@@ -729,7 +729,7 @@ struct V2ConversationScreen: View {
     }
 
     private var stripNeedsYouToolbarItem: some ToolbarContent {
-        ToolbarItem(placement: .topBarTrailing) {
+        ToolbarItem(placement: .topBarTrailingCompat) {
             Button {
                 Haptics.selection()
                 showsNeedsYou = true
@@ -750,7 +750,7 @@ struct V2ConversationScreen: View {
     @ToolbarContentBuilder
     private var toolbarItems: some ToolbarContent {
         if workstreamGoesBack != nil {
-            ToolbarItem(placement: .topBarLeading) {
+            ToolbarItem(placement: .topBarLeadingCompat) {
                 Button(action: backToCoordinator) {
                     Image(systemName: "chevron.backward")
                         .font(.system(size: 17, weight: .semibold))
@@ -766,7 +766,7 @@ struct V2ConversationScreen: View {
         // closes the chat, as Back does on a phone, and the column goes
         // back to offering a new one.
         if shell.isSplit {
-            ToolbarItem(placement: .topBarLeading) {
+            ToolbarItem(placement: .topBarLeadingCompat) {
                 Button {
                     Haptics.light()
                     appState.showSidebar = true
@@ -786,7 +786,7 @@ struct V2ConversationScreen: View {
         // Duo half open as a book, where the list shows so no chat spans
         // the crease (issue 3593).
         if shell.canSplit, !panelTakesFoldHalf {
-            ToolbarItem(placement: .topBarLeading) {
+            ToolbarItem(placement: .topBarLeadingCompat) {
                 Button {
                     // Its shortcut, too, does nothing behind a sheet.
                     guard KeyboardCommands.nothingInFront else { return }
@@ -876,12 +876,12 @@ struct V2ConversationScreen: View {
         // (issue 1534).
         if appState.activeRoomSurface == nil, appState.botChatComingOverAnother == nil,
            ChatVoiceButtonAction.headerCallButton(chatVoiceButtonAction) {
-            ToolbarItem(placement: .topBarTrailing) {
+            ToolbarItem(placement: .topBarTrailingCompat) {
                 V2VoiceButton(context: .conversation, style: .toolbar)
             }
         }
         if appState.botChatComingOverAnother == nil {
-            ToolbarItem(placement: .topBarTrailing) {
+            ToolbarItem(placement: .topBarTrailingCompat) {
                 V2ConversationMenu(
                     onRename: { chatTitlePendingRename = $0 },
                     onDelete: { chatTitlePendingDeletion = $0 },
@@ -905,7 +905,7 @@ struct V2ConversationScreen: View {
         }
         // Artifacts beside the chat, on a window with room for both.
         if fitsSidePanel, appState.activeRoomSurface == nil {
-            ToolbarItem(placement: .topBarTrailing) {
+            ToolbarItem(placement: .topBarTrailingCompat) {
                 Button {
                     guard KeyboardCommands.nothingInFront else { return }
                     Haptics.light()
@@ -946,14 +946,14 @@ struct StripNeedsYou: ViewModifier {
             // A @Published publisher fires before the store holds the new
             // list: read it on the next turn of the main queue, once it does.
             .onReceive(appState.needsYou.$items.combineLatest(appState.needsYou.$otherDashboards).receive(on: DispatchQueue.main)) { _ in read() }
-            .onChange(of: appState.activeSessionId) { read() }
+            .onChangeCompat(of: appState.activeSessionId) { read() }
             // A room takes the chat's place without changing the open chat:
             // its wait is on screen while it's open.
-            .onChange(of: appState.activeRoomSurface?.room.roomID) { read() }
-            .onChange(of: slot) { read() }
+            .onChangeCompat(of: appState.activeRoomSurface?.room.roomID) { read() }
+            .onChangeCompat(of: slot) { read() }
             // The list covers the chat, as the chat's other sheets do: what
             // comes in under it is read once it closes (#1579).
-            .onChange(of: showsList) { _, covered in
+            .onChangeCompat(of: showsList) { _, covered in
                 appState.chatCoveredBySheet = covered
                 if !covered { appState.clearShownChatNotifications() }
             }

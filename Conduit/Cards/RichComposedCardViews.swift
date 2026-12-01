@@ -42,11 +42,11 @@ struct RichComposedCard: View {
             }
         }
         .onAppear(perform: startValues)
-        .onChange(of: card.normalizedJSON) { _, _ in restart() }
+        .onChangeCompat(of: card.normalizedJSON) { _, _ in restart() }
         // A row kept for another chat (a branch keeps the same rows) starts
         // on that chat's own values: one chat's typing never goes with
         // another's tap. The same chat under its durable id keeps them.
-        .onChange(of: context?.chat) { old, new in
+        .onChangeCompat(of: context?.chat) { old, new in
             if let old, let new, context?.sameChat(old, new) == true {
                 if !values.isEmpty || open {
                     RichCardFieldMemory.shared.keep(card: card, chat: new, values: values, open: open,
@@ -58,14 +58,14 @@ struct RichComposedCard: View {
         }
         // A board's tabs draw one card at a time, so a tab switch remounts
         // this view: what was typed and folded is kept for when it's back.
-        .onChange(of: values) { old, new in
+        .onChangeCompat(of: values) { old, new in
             // Seeding a card's starting values on mount isn't typing: only
             // a change to a filled card counts, so scrolling past cards
             // doesn't push out the one typed in.
             guard !old.isEmpty else { return }
             RichCardFieldMemory.shared.keep(card: card, chat: chat, values: new, open: open, sameChat: sameChat)
         }
-        .onChange(of: open) { _, new in
+        .onChangeCompat(of: open) { _, new in
             RichCardFieldMemory.shared.keep(card: card, chat: chat, values: values, open: new, sameChat: sameChat)
         }
     }
@@ -266,7 +266,7 @@ private struct RichFieldView: View {
             .textFieldStyle(.roundedBorder)
             // The host keeps this much of a field, so the card holds no more
             // than reaches Hermes.
-            .onChange(of: value) { _, new in
+            .onChangeCompat(of: value) { _, new in
                 // Counted as the host counts it, in Unicode scalars.
                 if new.unicodeScalars.count > RichField.maxTextCharacters {
                     value = String(String.UnicodeScalarView(new.unicodeScalars.prefix(RichField.maxTextCharacters)))

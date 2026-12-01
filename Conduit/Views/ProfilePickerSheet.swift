@@ -109,11 +109,11 @@ struct ProfilePickerSheet: View {
             // old, since Desktop or another device may have changed one.
             .task { await appState.refreshBotRosterAndStalePictures() }
             .task { dashboardRows = SavedDashboardRowModel.rows(appState) }
-            .onChange(of: appState.savedDashboardRegistry) { _, _ in dashboardRows = SavedDashboardRowModel.rows(appState) }
+            .onChangeCompat(of: appState.savedDashboardRegistry) { _, _ in dashboardRows = SavedDashboardRowModel.rows(appState) }
             // A switch closes the sheet once the dashboard is connected: its
             // chat list, and the chat it was in, keep coming in behind it
             // (a 600-chat list takes seconds), which the sheet held up.
-            .onChange(of: appState.isConnected) { _, connected in closeOnSwitchedDashboardConnected(connected) }
+            .onChangeCompat(of: appState.isConnected) { _, connected in closeOnSwitchedDashboardConnected(connected) }
             .toolbar(.hidden, for: .navigationBar)
             .safeAreaInset(edge: .top, spacing: 0) {
                 ConduitSheetHeader(title: AppLocalization.string("Profiles"), close: { dismiss() })
@@ -328,12 +328,12 @@ private struct ProfilePickerRow: View {
             matching: .any(of: [.images, .videos]),
             preferredItemEncoding: .current
         )
-        .onChange(of: pickedMotion) { _, item in
+        .onChangeCompat(of: pickedMotion) { _, item in
             guard let item else { return }
             pickedMotion = nil
             saveAnimation(item)
         }
-        .onChange(of: pickedImage) { _, newImage in
+        .onChangeCompat(of: pickedImage) { _, newImage in
             guard let newImage else { return }
             pickedImage = nil
             savePhoto(newImage)

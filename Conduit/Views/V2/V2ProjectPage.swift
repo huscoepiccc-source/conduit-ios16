@@ -185,7 +185,7 @@ struct V2ProjectPage: View {
                         .listRowBackground(Color.clear)
                         .listRowSeparator(.hidden)
                 } else if detail != nil, lanes.allSatisfy({ $0.sessions.isEmpty }) {
-                    ContentUnavailableView {
+                    ContentUnavailableViewCompat {
                         Label("No Conversations", systemImage: "tray")
                     } description: {
                         Text("This project does not have any conversations yet.")
@@ -204,7 +204,7 @@ struct V2ProjectPage: View {
                         laneRows(lane)
                     }
                 } else {
-                    ContentUnavailableView {
+                    ContentUnavailableViewCompat {
                         Label("Conversations unavailable", systemImage: "exclamationmark.triangle")
                     } description: {
                         Text("Couldn't load this project's conversations.")
@@ -236,12 +236,12 @@ struct V2ProjectPage: View {
                 // chats instead (Settings > Appearance): voice sits here,
                 // unless a chat beside the list shows its own.
                 if !shell.hasChatVoiceBeside {
-                    ToolbarItem(placement: .topBarTrailing) {
+                    ToolbarItem(placement: .topBarTrailingCompat) {
                         V2VoiceButton(context: .project(project), style: .toolbar)
                     }
                 }
             } else if canStartConversation {
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItem(placement: .topBarTrailingCompat) {
                     newConversationButton
                         .disabled(newConversationDisabled)
                         .macTooltip(newConversationLabel)
@@ -252,10 +252,10 @@ struct V2ProjectPage: View {
             V2ListCallBar()
         }
         .environmentObject(updates)
-        .onChange(of: visibility, initial: true) { was, now in
+        .onChangeCompat(of: visibility, initial: true) { was, now in
             updates.follow(now, from: was)
         }
-        .onChange(of: shell.hasChatBeside, initial: true) { _, beside in
+        .onChangeCompat(of: shell.hasChatBeside, initial: true) { _, beside in
             updates.coalesces = beside
         }
         // Read again when the chats list's catalog changes: beside the open
@@ -290,7 +290,7 @@ struct V2ProjectPage: View {
                 do { try await Task.sleep(for: .seconds(3600)) } catch { return }
             }
         }
-        .onChange(of: appState.isConnected) { _, isConnected in
+        .onChangeCompat(of: appState.isConnected) { _, isConnected in
             guard isConnected else { return }
             Task { await reload(force: true) }
         }

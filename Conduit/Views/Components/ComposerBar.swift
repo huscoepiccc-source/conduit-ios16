@@ -584,7 +584,7 @@ struct ComposerBar: View {
             hasText: hasText,
             keepsFocusAfterSend: ComposerLayout.keepsFocusAfterSend()
         ))
-        .onChange(of: composerInUse, initial: true) { _, inUse in
+        .onChangeCompat(of: composerInUse, initial: true) { _, inUse in
             guard restsWhenIdle else { return }
             composerUseChanged(inUse)
         }
@@ -600,10 +600,10 @@ struct ComposerBar: View {
         .conduitOutOfProcessAccentTint()
         // A card's send and tap buttons wait while something is staged, since
         // the message they send would take it along.
-        .onChange(of: attachments.isEmpty && pendingScreenshot == nil, initial: true) { _, nothingStaged in
+        .onChangeCompat(of: attachments.isEmpty && pendingScreenshot == nil, initial: true) { _, nothingStaged in
             appState.predictive.stagedAttachmentsChanged(!nothingStaged)
         }
-        .onChange(of: text) { _, newValue in
+        .onChangeCompat(of: text) { _, newValue in
             let isProgrammaticDraftRestore = suppressNextTextChangeSuggestions
             suppressNextTextChangeSuggestions = false
             suggestionHighlight = nil
@@ -622,50 +622,50 @@ struct ComposerBar: View {
             // The suggestion row folds while typing and asks once it pauses.
             appState.predictiveDraftChanged(newValue)
         }
-        .onChange(of: updates.inputs.prefillToken) { _, _ in
+        .onChangeCompat(of: updates.inputs.prefillToken) { _, _ in
             applyPendingPrefill()
         }
-        .onChange(of: updates.inputs.quoteRequest) { _, request in
+        .onChangeCompat(of: updates.inputs.quoteRequest) { _, request in
             applyQuoteRequest(request)
         }
-        .onChange(of: updates.inputs.dropRequest) { _, request in
+        .onChangeCompat(of: updates.inputs.dropRequest) { _, request in
             guard let request, appState.consumeComposerDropRequest(request.id) else { return }
             handleDroppedFiles(request.providers)
         }
-        .onChange(of: updates.inputs.predictiveRequest) { _, request in
+        .onChangeCompat(of: updates.inputs.predictiveRequest) { _, request in
             applyPredictiveRequest(request)
         }
-        .onChange(of: updates.inputs.focusRequest) { _, request in
+        .onChangeCompat(of: updates.inputs.focusRequest) { _, request in
             applyFocusRequest(request)
         }
-        .onChange(of: updates.inputs.dictationRequest) { _, request in
+        .onChangeCompat(of: updates.inputs.dictationRequest) { _, request in
             applyDictationRequest(request)
         }
-        .onChange(of: updates.inputs.activeSessionId) { _, sessionID in
+        .onChangeCompat(of: updates.inputs.activeSessionId) { _, sessionID in
             // Another chat: a voice message for the last one is dropped.
             if voiceMessages.isActive, !voiceMessages.isSending, voiceMessages.sessionID != sessionID {
                 voiceMessages.cancel()
             }
         }
-        .onChange(of: voiceMessages.errorMessage) { _, message in
+        .onChangeCompat(of: voiceMessages.errorMessage) { _, message in
             // A recording that couldn't start or save has no bar to show
             // its reason in; the composer's own error line does.
             guard let message, !voiceMessages.isActive else { return }
             appState.errorMessage = message
             voiceMessages.errorMessage = nil
         }
-        .onChange(of: photoItems) { _, _ in
+        .onChangeCompat(of: photoItems) { _, _ in
             handlePhotoSelection()
         }
-        .onChange(of: updates.inputs.chatTakeover?.readyToken) { _, _ in
+        .onChangeCompat(of: updates.inputs.chatTakeover?.readyToken) { _, _ in
             resendAfterChatTakeover()
         }
-        .onChange(of: loadedDraftKey) { _, _ in
+        .onChangeCompat(of: loadedDraftKey) { _, _ in
             // Back in a chat that was taken over while another was open:
             // its draft is loaded now, so send it.
             resendAfterChatTakeover()
         }
-        .onChange(of: action) { _, _ in
+        .onChangeCompat(of: action) { _, _ in
             // The composer offers Send again (a turn finished, or sync
             // settled after the refusal).
             resendAfterChatTakeover()
@@ -688,13 +688,13 @@ struct ComposerBar: View {
         .onReceive(ComposerPaste.requests) { target in
             pasteFromTranscript(target)
         }
-        .onChange(of: updates.inputs.draftKeyOnScreen) { oldKey, newKey in
+        .onChangeCompat(of: updates.inputs.draftKeyOnScreen) { oldKey, newKey in
             handoffComposer(to: newKey)
             // Words kept on their way back while another dashboard was on
             // screen land once theirs is back (issue 2702).
             if oldKey.dashboard != newKey.dashboard { applyComposerRestoreRequests() }
         }
-        .onChange(of: updates.inputs.hasRoomSurface) { _, roomActive in
+        .onChangeCompat(of: updates.inputs.hasRoomSurface) { _, roomActive in
             // The room surface unmounts this composer's subtree. Persist the
             // typed draft BEFORE it goes, so returning to the session
             // restores exactly what the user had typed.
@@ -706,18 +706,18 @@ struct ComposerBar: View {
                 saveDraft(for: key)
             }
         }
-        .onChange(of: updates.inputs.takesText) { _, takesText in
+        .onChangeCompat(of: updates.inputs.takesText) { _, takesText in
             // The sheet has no room for the composer's notices; the inline
             // composer explains why it is locked.
             if !takesText { isShowingFullEditor = false }
         }
-        .onChange(of: updates.inputs.isEnabled) { _, enabled in
+        .onChangeCompat(of: updates.inputs.isEnabled) { _, enabled in
             if enabled { applyFocusRequest(appState.composerFocusRequest) }
         }
-        .onChange(of: updates.inputs.restoreRequests) { _, _ in
+        .onChangeCompat(of: updates.inputs.restoreRequests) { _, _ in
             applyComposerRestoreRequests()
         }
-        .onChange(of: updates.inputs.isVoiceInUse) { _, inUse in
+        .onChangeCompat(of: updates.inputs.isVoiceInUse) { _, inUse in
             // Voice took the microphone: dictation steps aside.
             guard inUse else { return }
             dictation.cancel()
@@ -730,7 +730,7 @@ struct ComposerBar: View {
             resyncOutlastedGrace = true
         }
         .onAppear { keepSettledLook(currentLook) }
-        .onChange(of: currentLook) { _, look in keepSettledLook(look) }
+        .onChangeCompat(of: currentLook) { _, look in keepSettledLook(look) }
         .onDisappear {
             dictation.cancel()
             // A transcript paste still waiting for focus belongs to this chat.
@@ -3450,7 +3450,7 @@ private struct SlashSuggestionsOverlay: View {
                 }
             }
         }
-        .onChange(of: highlighted) { _, index in
+        .onChangeCompat(of: highlighted) { _, index in
             guard let index, commands.indices.contains(index) else { return }
             reader.scrollTo(commands[index].id)
         }

@@ -419,7 +419,7 @@ private struct CronIntervalField: View {
         }
         .keyboardDoneButton(isActive: focused) { focused = false }
         .onAppear { text = String(value) }
-        .onChange(of: text) { _, typed in
+        .onChangeCompat(of: text) { _, typed in
             // The number shown for value (as seeded, even past the range)
             // is not an edit.
             guard typed != String(value) else { return }
@@ -432,14 +432,14 @@ private struct CronIntervalField: View {
                 value = typedValue
             }
         }
-        .onChange(of: value) { _, newValue in
+        .onChangeCompat(of: value) { _, newValue in
             // A step, or the job loading in; while typing, a 0 that became
             // 1 stays as typed until the field is left.
             if !focused || CronScheduleDraft.typedInterval(text) != newValue {
                 text = String(newValue)
             }
         }
-        .onChange(of: focused) { _, isFocused in
+        .onChangeCompat(of: focused) { _, isFocused in
             if !isFocused { text = String(value) }
         }
     }
@@ -503,7 +503,7 @@ struct CronBlueprintGallerySheet: View {
                     ProgressView()
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else if let error, blueprints.isEmpty {
-                    ContentUnavailableView {
+                    ContentUnavailableViewCompat {
                         Label(AppLocalization.string("Couldn’t load blueprints", table: .tasks), systemImage: "exclamationmark.triangle")
                     } description: {
                         Text(error)
@@ -512,7 +512,7 @@ struct CronBlueprintGallerySheet: View {
                             .buttonStyle(.settings)
                     }
                 } else if blueprints.isEmpty {
-                    ContentUnavailableView(
+                    ContentUnavailableViewCompat(
                         AppLocalization.string("No blueprints", table: .tasks),
                         systemImage: "square.grid.2x2",
                         description: Text(AppLocalization.string("This Hermes doesn't offer any ready-made jobs.", table: .tasks))

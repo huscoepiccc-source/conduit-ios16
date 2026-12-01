@@ -44,7 +44,7 @@ struct ChatLiveWorkDock: View {
         .padding(.horizontal, 12)
         .padding(.bottom, shows ? 6 : 0)
         .animation(ConduitMotion.ease(reduceMotion: reduceMotion), value: work)
-        .onChange(of: openChatID) { work = nil }
+        .onChangeCompat(of: openChatID) { work = nil }
         .task(id: "\(openChatID ?? "")|\(isBusy)|\(isShowing)|\(waits)") {
             guard let chatID = openChatID, isShowing else { return }
             var failedFirst = 0

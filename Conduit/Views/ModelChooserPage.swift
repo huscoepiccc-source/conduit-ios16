@@ -154,7 +154,7 @@ struct ModelChooserPage: View {
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItemGroup(placement: .topBarTrailing) {
+            ToolbarItemGroup(placement: .topBarTrailingCompat) {
                 if let refresh = toolbarRefresh {
                     RefreshModelsButton(refreshing: refresh.refreshing, action: refresh.run)
                         .accessibilityIdentifier("modelChooser.refreshModels")
@@ -171,7 +171,7 @@ struct ModelChooserPage: View {
             }
         }
         .onAppear(perform: openPickedProvider)
-        .onChange(of: catalog.providers.map(\.name)) { _, _ in openPickedProvider() }
+        .onChangeCompat(of: catalog.providers.map(\.name)) { _, _ in openPickedProvider() }
     }
 
     // MARK: Refresh models

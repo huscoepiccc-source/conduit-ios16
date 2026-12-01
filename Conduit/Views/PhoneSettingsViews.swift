@@ -804,8 +804,8 @@ struct PhonePersonRow: View {
             .accessibilityLabel(Text(AppLocalization.string("Remove \(person.name)")))
         }
         .onAppear { relation = person.relation ?? "" }
-        .onChange(of: person.relation) { _, value in relation = value ?? "" }
-        .onChange(of: relation) { _, value in
+        .onChangeCompat(of: person.relation) { _, value in relation = value ?? "" }
+        .onChangeCompat(of: relation) { _, value in
             // No longer than the host keeps.
             if value.count > PhonePerson.relationLength { relation = String(value.prefix(PhonePerson.relationLength)) }
         }
@@ -1280,7 +1280,7 @@ struct PhoneChangeOverlay: View {
         .padding(.top, engine.prompts.isEmpty && engine.autoAdded == nil ? 0 : 6)
         .animation(.spring(duration: 0.3), value: engine.prompts.first?.id)
         .animation(.spring(duration: 0.3), value: engine.autoAdded?.id)
-        .onChange(of: engine.prompts.first?.id) { _, id in
+        .onChangeCompat(of: engine.prompts.first?.id) { _, id in
             // The card isn't modal: tell VoiceOver users Hermes is waiting.
             guard id != nil, let prompt = engine.prompts.first else { return }
             let change = prompt.change

@@ -209,12 +209,12 @@ struct MarkdownText: View {
                 .onAppear {
                     selectionCoordinator.replaceSegments(selectionSegments, revision: source)
                 }
-                .onChange(of: source) { _, _ in
+                .onChangeCompat(of: source) { _, _ in
                     selectionCoordinator.replaceSegments(selectionSegments, revision: source)
                 }
                 // A reply that settles joins its prose runs with the same
                 // source: the plan changes shape, the text doesn't.
-                .onChange(of: proseRuns) { _, _ in
+                .onChangeCompat(of: proseRuns) { _, _ in
                     selectionCoordinator.replaceSegments(selectionSegments, revision: source)
                 }
                 .modifier(MarkdownSelectionHost(coordinator: selectionCoordinator))
@@ -2012,7 +2012,7 @@ private struct MarkdownTableWidthProbe: View {
         GeometryReader { proxy in
             Color.clear
                 .onAppear { record(proxy.size.width) }
-                .onChange(of: proxy.size.width) { _, newWidth in record(newWidth) }
+                .onChangeCompat(of: proxy.size.width) { _, newWidth in record(newWidth) }
         }
         .frame(height: 0)
     }
@@ -2330,8 +2330,8 @@ private struct MarkdownTableMenu: ViewModifier {
         }
         .accessibilityAction(named: Text("Copy Table"), copyTable)
         .onAppear(perform: updateDeferredMount)
-        .onChange(of: isOn) { _, _ in updateDeferredMount() }
-        .onChange(of: selectionSegmentID) { _, _ in updateDeferredMount() }
+        .onChangeCompat(of: isOn) { _, _ in updateDeferredMount() }
+        .onChangeCompat(of: selectionSegmentID) { _, _ in updateDeferredMount() }
         .onDisappear(perform: cancelDeferredMount)
     }
 

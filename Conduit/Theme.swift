@@ -574,7 +574,7 @@ struct ConduitBackdrop: View {
         // it redraws it.
         .drawingGroup(opaque: true)
         .animation(.easeInOut(duration: 0.6), value: glowTint)
-        .onChange(of: shouldAnimate, initial: true) { _, isAnimating in
+        .onChangeCompat(of: shouldAnimate, initial: true) { _, isAnimating in
             motionClock.setAnimating(isAnimating, at: ProcessInfo.processInfo.systemUptime)
         }
         .ignoresSafeArea()

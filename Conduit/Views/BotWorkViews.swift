@@ -715,7 +715,7 @@ struct BotWorkPanel: View {
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         // The list went (Coordination turned off, a day passed): back to the work.
-        .onChange(of: work.snapshot(profile)?.coordination?.items.isEmpty ?? true) { _, empty in
+        .onChangeCompat(of: work.snapshot(profile)?.coordination?.items.isEmpty ?? true) { _, empty in
             if empty { showsCoordination = false }
         }
     }

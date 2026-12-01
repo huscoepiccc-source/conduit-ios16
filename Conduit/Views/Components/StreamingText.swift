@@ -94,7 +94,7 @@ struct StreamingText: View {
         if isLargeStream {
             largeBody
                 .onAppear { updateTarget(text) }
-                .onChange(of: text) { _, newText in updateTarget(newText) }
+                .onChangeCompat(of: text) { _, newText in updateTarget(newText) }
                 .onReceive(timer) { date in largeReveal(at: date) }
         } else {
             smallBody
@@ -122,10 +122,10 @@ struct StreamingText: View {
                 )
             }
         }
-        .onChange(of: text) { _, newText in
+        .onChangeCompat(of: text) { _, newText in
             updateTarget(newText)
         }
-        .onChange(of: reduceMotion) { _, shouldReduceMotion in
+        .onChangeCompat(of: reduceMotion) { _, shouldReduceMotion in
             if shouldReduceMotion {
                 visibleCharacters = targetCharacters
                 revealDates = []
@@ -275,7 +275,7 @@ struct StreamingText: View {
             \.markupDrawsInPlace,
             markupDrawsInPlace && !MarkdownLargeDocumentPolicy.isLargeDocument(largeAccumulated)
         )
-        .onChange(of: reduceMotion) { _, shouldReduceMotion in
+        .onChangeCompat(of: reduceMotion) { _, shouldReduceMotion in
             if shouldReduceMotion {
                 revealAllLargeImmediately()
             }
@@ -283,7 +283,7 @@ struct StreamingText: View {
         // Under Reduce Motion no reveal tick runs to drain the scanner when
         // the stream ends, so the end itself does it: a reply whose last line
         // closes a fence still promotes instead of staying one live tail.
-        .onChange(of: active) { _, isActive in
+        .onChangeCompat(of: active) { _, isActive in
             guard !isActive, reduceMotion, largeScanner.hasPendingLine else { return }
             largeScanner.finish()
             promoteLargeChunks()

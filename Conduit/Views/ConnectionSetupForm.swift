@@ -42,11 +42,11 @@ struct ConnectionSetupForm: View {
             // The form steps' Continue stays pinned above the keyboard, so
             // it is never hidden behind it while a field is being edited.
             .safeAreaInset(edge: .bottom, spacing: 0) { pinnedAction }
-            .onChange(of: focusedField) { _, field in
+            .onChangeCompat(of: focusedField) { _, field in
                 guard let field else { return }
                 withAnimation(.easeOut(duration: 0.25)) { proxy.scrollTo(field, anchor: .center) }
             }
-            .onChange(of: flow.step) { _, _ in focusedField = nil }
+            .onChangeCompat(of: flow.step) { _, _ in focusedField = nil }
         }
         .keyboardDoneButton(identifier: "setup.keyboard-done") { focusedField = nil }
     }

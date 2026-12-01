@@ -47,10 +47,10 @@ struct AnimatedAvatarFrames: View {
         }
         .onAppear { if plays { player.play(playback) } }
         .onDisappear { player.stop() }
-        .onChange(of: plays) { _, plays in
+        .onChangeCompat(of: plays) { _, plays in
             if plays { player.play(playback) } else { player.stop() }
         }
-        .onChange(of: playback) { _, playback in
+        .onChangeCompat(of: playback) { _, playback in
             if plays { player.play(playback) } else { player.stop() }
         }
         // Decorative over the still: taps go to whatever holds the face.

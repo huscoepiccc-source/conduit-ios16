@@ -115,18 +115,18 @@ struct SpeechServerVoiceSettingsView: View {
         }
         .task(id: service.profile) { await load() }
         // The switch above (Hermes answers) changes what this section says.
-        .onChange(of: service.speechServer?.driveTurns) { _, _ in
+        .onChangeCompat(of: service.speechServer?.driveTurns) { _, _ in
             Task { await read() }
         }
         // So does Live > Local's own model switch, whose save reads the
         // status again.
-        .onChange(of: service.speechServerVoice?.ownModel) { _, _ in
+        .onChangeCompat(of: service.speechServerVoice?.ownModel) { _, _ in
             guard let refreshed = service.speechServerVoice, !refreshed.readFailed else { return }
             show(refreshed)
         }
         // After a read that failed, the page's next check (its Check again
         // too) asks the host again.
-        .onChange(of: service.isLoading) { _, loading in
+        .onChangeCompat(of: service.isLoading) { _, loading in
             guard !loading, status?.readFailed == true || readError != nil, !isRotating else { return }
             Task { await read() }
         }

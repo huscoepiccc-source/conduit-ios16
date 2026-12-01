@@ -46,7 +46,7 @@ private struct SheetAboveAll<Item: Identifiable, Sheet: View>: ViewModifier {
             )) { shown in
                 sheet(shown)
             }
-            .onChange(of: item.map { AnyHashable($0.id) }, initial: true) { _, id in
+            .onChangeCompat(of: item.map { AnyHashable($0.id) }, initial: true) { _, id in
                 follow(id)
             }
     }

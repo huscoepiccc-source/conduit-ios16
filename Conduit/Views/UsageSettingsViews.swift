@@ -98,7 +98,7 @@ struct UsageSettingsDetail: View {
         }
         .navigationTitle(AppLocalization.string("Usage", table: .settings))
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
+            ToolbarItem(placement: .topBarTrailingCompat) {
                 Button {
                     Haptics.selection()
                     refreshes += 1

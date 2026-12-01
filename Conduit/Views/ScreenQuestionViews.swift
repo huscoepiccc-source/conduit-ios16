@@ -132,7 +132,7 @@ struct ScreenQuestionSettingsSection: View {
             isOpeningShortcut = false
         }
         // Back from running the shortcut: the row shows the run.
-        .onChange(of: scenePhase) { _, phase in
+        .onChangeCompat(of: scenePhase) { _, phase in
             guard phase == .active else { return }
             lastUsed = ScreenQuestionUsage.lastUsed()
         }

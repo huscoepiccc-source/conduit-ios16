@@ -433,7 +433,7 @@ struct HermesCallSettingsSection: View {
                             get: { ringsLikeCall },
                             set: { rings in withAnimation(ConduitMotion.ease(reduceMotion: reduceMotion)) { ringsLikeCall = rings } }
                         ))
-                            .onChange(of: ringsLikeCall) { _, _ in HermesNativeCalls.shared.ringingSettingChanged() }
+                            .onChangeCompat(of: ringsLikeCall) { _, _ in HermesNativeCalls.shared.ringingSettingChanged() }
                         Text("On this iPhone and your Apple Watch. Off, a “Hermes wants to talk” notification comes instead: tap Talk to answer.")
                             .scaledFont(.caption)
                             .foregroundStyle(.secondary)
@@ -535,7 +535,7 @@ struct HermesCallSettingsSection: View {
             }
         }
         .task(id: model.profile) { await load() }
-        .onChange(of: model.status) { _, newValue in
+        .onChangeCompat(of: model.status) { _, newValue in
             // The host's answer, unless a change of this view is on its way.
             // (A change still waiting when the view goes is saved anyway:
             // its task outlives the view.)
@@ -543,11 +543,11 @@ struct HermesCallSettingsSection: View {
             draft = settings
         }
         // The host's note, unless the user is writing one.
-        .onChange(of: draft.rules) { _, rules in
+        .onChangeCompat(of: draft.rules) { _, rules in
             guard !rulesFocused else { return }
             rulesText = rules ?? ""
         }
-        .onChange(of: rulesFocused) { _, focused in
+        .onChangeCompat(of: rulesFocused) { _, focused in
             if !focused { commitRules() }
         }
         .onDisappear {
@@ -660,7 +660,7 @@ struct HermesCallSettingsSection: View {
             .focused($rulesFocused)
             .accessibilityLabel(Text(AppLocalization.string("What's worth a call")))
             .accessibilityIdentifier("settings.hermesCallsRules")
-            .onChange(of: rulesText) { _, text in
+            .onChangeCompat(of: rulesText) { _, text in
                 if let limited = HermesCallSettingsFormat.limitRules(text, to: max) { rulesText = limited }
             }
             // Kept in the layout, so the caption below doesn't jump as the

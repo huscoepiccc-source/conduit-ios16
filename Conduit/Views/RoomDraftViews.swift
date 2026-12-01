@@ -162,7 +162,7 @@ struct RoomDraftSheet: View {
         }
         .task(id: roomID) { await follow() }
         // Another dashboard's drafts are another Hermes'.
-        .onChange(of: appState.activeDashboardID) { _, _ in dismiss() }
+        .onChangeCompat(of: appState.activeDashboardID) { _, _ in dismiss() }
     }
 
     private func line(for draft: RoomDraft) -> String {

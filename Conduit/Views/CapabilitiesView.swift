@@ -76,7 +76,7 @@ struct CapabilitiesView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(.hidden, for: .navigationBar)
         .onAppear(perform: configure)
-        .onChange(of: scope) { _, _ in configure() }
+        .onChangeCompat(of: scope) { _, _ in configure() }
         .task(id: scope) {
             configure()
             await loadCapabilities()
@@ -268,7 +268,7 @@ struct CapabilitiesView: View {
         .padding(.horizontal, 16)
         .padding(.top, 4)
         .padding(.bottom, 8)
-        .onChange(of: tabRaw) { _, _ in Haptics.selection() }
+        .onChangeCompat(of: tabRaw) { _, _ in Haptics.selection() }
     }
 
     private var searchPrompt: String {

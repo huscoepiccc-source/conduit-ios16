@@ -115,7 +115,7 @@ struct PulseSettingsPage: View {
         // Read on every visit, also back from What Pulse remembers, whose
         // counts may have changed.
         .task(id: appState.activeDashboardID) { await load() }
-        .onChange(of: appState.activeDashboardID) { _, _ in
+        .onChangeCompat(of: appState.activeDashboardID) { _, _ in
             // Another dashboard's host: nothing of this one's carries over.
             // A save of report times still waiting is the old host's too;
             // leaving the page only (What Pulse remembers) lets it finish.
@@ -1000,7 +1000,7 @@ struct PulseSettingsPage: View {
                             .foregroundStyle(.secondary)
                     }
                 }
-                .onChange(of: dayCount) { _, _ in estimate = nil }
+                .onChangeCompat(of: dayCount) { _, _ in estimate = nil }
                 // Its days come from Pulse's answer.
                 .disabled(!answered)
                 .accessibilityIdentifier("settings.pulse.days")
@@ -1383,7 +1383,7 @@ struct PulseMemoryList: View {
         .onAppear(perform: showKept)
         // Read again for another dashboard's host; nothing of the old one's stays.
         .task(id: appState.activeDashboardID) { await load() }
-        .onChange(of: appState.activeDashboardID) { _, _ in
+        .onChangeCompat(of: appState.activeDashboardID) { _, _ in
             items = []
             loaded = false
             errorMessage = nil

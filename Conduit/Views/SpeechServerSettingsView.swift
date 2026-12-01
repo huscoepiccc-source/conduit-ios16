@@ -210,12 +210,12 @@ struct SpeechServerSettingsView: View {
         .task(id: service.profile) { await load() }
         // Live > Local's own model switch changes what the Test connection
         // banner should say: the status follows it.
-        .onChange(of: service.speechServerVoice?.ownModel) { _, _ in
+        .onChangeCompat(of: service.speechServerVoice?.ownModel) { _, _ in
             guard answered else { return }
             Task { await followOwnModel(clearingError: true) }
         }
         // A switch that landed during a save reads again once it's done.
-        .onChange(of: isSaving) { _, saving in
+        .onChangeCompat(of: isSaving) { _, saving in
             if saving { saves += 1 }
             guard !saving, statusOwed else { return }
             statusOwed = false
@@ -224,7 +224,7 @@ struct SpeechServerSettingsView: View {
         }
         // After a read that failed, the page's next check (its Check again
         // too) asks the host again.
-        .onChange(of: service.isLoading) { _, loading in
+        .onChangeCompat(of: service.isLoading) { _, loading in
             guard !loading, readFailed else { return }
             Task { await read() }
         }

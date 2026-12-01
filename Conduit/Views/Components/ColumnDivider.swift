@@ -136,7 +136,7 @@ struct ColumnDivider: View {
             .ignoresSafeArea()
             .zIndex(1)
             .animation(.easeOut(duration: 0.12), value: isActive)
-            .onChange(of: dragStart == nil) { _, ended in
+            .onChangeCompat(of: dragStart == nil) { _, ended in
                 if ended { commit() }
             }
             // Gone mid-drag (a rotation, a window crossing the split): the

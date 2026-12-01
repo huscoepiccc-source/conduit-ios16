@@ -65,7 +65,7 @@ struct ConnectLinkSheet: View {
                 sessionToken: link.sessionToken
             ))
         }
-        .onChange(of: scenePhase) { _, phase in
+        .onChangeCompat(of: scenePhase) { _, phase in
             // Face ID may have been set up meanwhile.
             if phase == .active { flow.refreshBiometrics() }
         }

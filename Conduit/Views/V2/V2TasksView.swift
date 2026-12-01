@@ -85,7 +85,7 @@ struct V2TasksView: View {
             .readsWindowFold($fold)
             .environmentObject(updates)
         }
-        .onChange(of: shell.isTabActive, initial: true) { _, shown in
+        .onChangeCompat(of: shell.isTabActive, initial: true) { _, shown in
             updates.isShown = shown
         }
         // The control rides in the header, so the pages scroll under one
@@ -112,7 +112,7 @@ struct V2TasksView: View {
         .toolbar(.hidden, for: .navigationBar)
         .navigationTitle(V2Tab.tasks.title)
         // A task to show (a Pulse card's) is on the Board.
-        .onChange(of: appState.kanbanTaskOpenRequest, initial: true) { _, request in
+        .onChangeCompat(of: appState.kanbanTaskOpenRequest, initial: true) { _, request in
             if request != nil { segmentRaw = Segment.board.rawValue }
         }
     }
@@ -232,7 +232,7 @@ struct V2ScheduledList: View {
             if all.isEmpty && !appState.cronJobsLoading {
                 let empty = CronJobFilter.emptyState(filter: .all, hasJobs: false, isSearching: false)
                 ScrollView {
-                    ContentUnavailableView {
+                    ContentUnavailableViewCompat {
                         Label(empty.title, systemImage: "clock")
                     } description: {
                         Text(empty.description)
@@ -321,7 +321,7 @@ struct V2ScheduledList: View {
         // (SidebarView.swift:2284); this one does too, and only on the
         // transition, so an open that already knew the capability is not read
         // twice.
-        .onChange(of: appState.supportsCronNotifications) { _, supported in
+        .onChangeCompat(of: appState.supportsCronNotifications) { _, supported in
             guard supported, shell.isTabActive else { return }
             Task { await appState.refreshCronNotifications() }
         }

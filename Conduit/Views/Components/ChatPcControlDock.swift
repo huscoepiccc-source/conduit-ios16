@@ -51,11 +51,11 @@ struct ChatPcControlDock: View {
         .padding(.horizontal, 12)
         .padding(.bottom, shows ? 6 : 0)
         .animation(ConduitMotion.ease(reduceMotion: reduceMotion), value: controlling)
-        .onChange(of: openChatID) {
+        .onChangeCompat(of: openChatID) {
             controlling = nil
             stopFailedOn = nil
         }
-        .onChange(of: PcControlling.ChatTurn(chat: openChatID, busy: isBusy)) { old, new in
+        .onChangeCompat(of: PcControlling.ChatTurn(chat: openChatID, busy: isBusy)) { old, new in
             // Only a turn starting writes, so a chat opened idle adds no entry.
             let started = PcControlling.turnStarts(from: old, to: new)
             if let chat = new.chat, started > 0 { turns[chat, default: 0] += started }

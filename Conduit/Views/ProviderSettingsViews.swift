@@ -131,11 +131,11 @@ struct ModelPageProviders: View {
             _ = try? await appState.loadHelperModels()
             helpersRead = true
         }
-        .onChange(of: service.changes) { _, _ in
+        .onChangeCompat(of: service.changes) { _, _ in
             onChange()
             Task { await reloadCatalog() }
         }
-        .onChange(of: refresh) { _, _ in
+        .onChangeCompat(of: refresh) { _, _ in
             guard !picking else { return }
             Task { await reloadCatalog() }
         }

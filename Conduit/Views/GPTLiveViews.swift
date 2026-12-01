@@ -232,12 +232,12 @@ struct GPTLiveSettingsSection: View {
             Text("GPT-Live calls will use your Hermes server's OpenAI API key, which OpenAI bills per minute of call time, separately from any ChatGPT plan. Your Hermes server has to allow it too (voice.gpt_live.conduit_api_billing in the profile's config).")
         }
         .task { if enabled { await check() } }
-        .onChange(of: model.enabled) { _, newValue in enabled = newValue }
-        .onChange(of: model.voice) { _, newValue in voice = newValue ?? "" }
-        .onChange(of: model.memory) { _, newValue in memory = newValue }
-        .onChange(of: model.personality) { _, newValue in personality = newValue }
-        .onChange(of: model.saveCalls) { _, newValue in saveCalls = newValue }
-        .onChange(of: model.billing) { _, newValue in
+        .onChangeCompat(of: model.enabled) { _, newValue in enabled = newValue }
+        .onChangeCompat(of: model.voice) { _, newValue in voice = newValue ?? "" }
+        .onChangeCompat(of: model.memory) { _, newValue in memory = newValue }
+        .onChangeCompat(of: model.personality) { _, newValue in personality = newValue }
+        .onChangeCompat(of: model.saveCalls) { _, newValue in saveCalls = newValue }
+        .onChangeCompat(of: model.billing) { _, newValue in
             // The line is the new billing's as last checked, while it's
             // checked again: applyBilling asked already for a switch made
             // here.
@@ -247,9 +247,9 @@ struct GPTLiveSettingsSection: View {
             billing = newValue
             Task { await check() }
         }
-        .onChange(of: model.apiVoice) { _, newValue in apiVoice = newValue ?? "" }
-        .onChange(of: model.apiMaxMinutes) { _, newValue in apiMaxMinutes = newValue }
-        .onChange(of: model.apiHermesCalls) { _, newValue in apiHermesCalls = newValue }
+        .onChangeCompat(of: model.apiVoice) { _, newValue in apiVoice = newValue ?? "" }
+        .onChangeCompat(of: model.apiMaxMinutes) { _, newValue in apiMaxMinutes = newValue }
+        .onChangeCompat(of: model.apiHermesCalls) { _, newValue in apiHermesCalls = newValue }
     }
 
     /// Who pays: the ChatGPT plan, or the API key after a confirmation.
@@ -393,33 +393,33 @@ struct GPTLiveVoiceSheet: View {
             }
         )
         // The status and new turns change without focus moving.
-        .onChange(of: controller.phase) { _, _ in
+        .onChangeCompat(of: controller.phase) { _, _ in
             // A consent stop shows the question, not the Watch's wording.
             let consentQuestion = controller.awaitingConsent.map { AppLocalization.string("Send your voice to \($0.company)?", table: .voice) }
             AccessibilityNotification.Announcement(consentQuestion ?? statusText).post()
         }
         // Said outright: the status only mentions the mute while listening.
-        .onChange(of: controller.isMicrophoneMuted) { _, muted in
+        .onChangeCompat(of: controller.isMicrophoneMuted) { _, muted in
             // A new call clearing the last one's mute isn't the user's doing.
             guard controller.isActive, controller.phase != .connecting else { return }
             AccessibilityNotification.Announcement(muted
                 ? AppLocalization.string("Microphone muted", table: .voice)
                 : AppLocalization.string("Microphone unmuted", table: .voice)).post()
         }
-        .onChange(of: controller.isSpeakerMuted) { _, muted in
+        .onChangeCompat(of: controller.isSpeakerMuted) { _, muted in
             guard controller.isActive, controller.phase != .connecting else { return }
             AccessibilityNotification.Announcement(muted
                 ? AppLocalization.string("Assistant silenced", table: .voice)
                 : AppLocalization.string("Assistant's sound back on", table: .voice)).post()
         }
-        .onChange(of: controller.voiceNote) { _, note in
+        .onChangeCompat(of: controller.voiceNote) { _, note in
             if let note { AccessibilityNotification.Announcement(note).post() }
         }
-        .onChange(of: controller.limitNote) { _, note in
+        .onChangeCompat(of: controller.limitNote) { _, note in
             if let note { AccessibilityNotification.Announcement(note).post() }
         }
         // Each turn once, with its final text (not the first fragment).
-        .onChange(of: controller.finishedTurn) { _, turn in
+        .onChangeCompat(of: controller.finishedTurn) { _, turn in
             guard let turn else { return }
             AccessibilityNotification.Announcement(turn.speaker == .user
                 ? AppLocalization.string("You: \(turn.text)", table: .voice)

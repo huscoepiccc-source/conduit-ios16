@@ -230,33 +230,33 @@ struct GroupRoomComposer: View {
             isFocused = true
             ReturnKeyTextView.pasteOnceFocused()
         }
-        .onChange(of: appState.roomQuoteRequest) { _, request in
+        .onChangeCompat(of: appState.roomQuoteRequest) { _, request in
             applyQuoteRequest(request)
         }
-        .onChange(of: appState.roomDraftHandBack) { _, handBack in
+        .onChangeCompat(of: appState.roomDraftHandBack) { _, handBack in
             applyDraftHandBack(handBack)
         }
-        .onChange(of: appState.roomDropRequest) { _, request in
+        .onChangeCompat(of: appState.roomDropRequest) { _, request in
             guard let request, appState.consumeRoomDropRequest(request.id) else { return }
             importDroppedFiles(request.providers)
         }
         // A dictation Retry added words to this room's kept draft, which
         // tracks the field as it changes: show it. Reading the kept draft
         // keeps both of two Retries that land in the same update.
-        .onChange(of: appState.roomDraftAppend) { _, append in
+        .onChangeCompat(of: appState.roomDraftAppend) { _, append in
             guard let append, let surface,
                   append.dashboardID == surface.dashboardID, append.roomID == surface.room.roomID else { return }
             draft = appState.activeRoomDraft()
         }
-        .onChange(of: appState.roomRecipientRequest) { _, request in
+        .onChangeCompat(of: appState.roomRecipientRequest) { _, request in
             applyRecipientRequest(request)
         }
         // A picked bot that leaves drops off the To row, so the row shows
         // who the next message actually goes to.
-        .onChange(of: pickableHandles) { _, handles in
+        .onChangeCompat(of: pickableHandles) { _, handles in
             recipients.removeAll { !handles.contains($0.lowercased()) }
         }
-        .onChange(of: draft) { _, text in
+        .onChangeCompat(of: draft) { _, text in
             appState.saveActiveRoomDraft(text)
             mentionHighlight = nil
             if mentionsDismissedFor != text { mentionsDismissedFor = nil }
@@ -267,10 +267,10 @@ struct GroupRoomComposer: View {
                 dictation.yieldToTyping()
             }
         }
-        .onChange(of: attachments) { _, files in
+        .onChangeCompat(of: attachments) { _, files in
             appState.saveActiveRoomAttachments(files)
         }
-        .onChange(of: appState.isVoiceInUse) { _, inUse in
+        .onChangeCompat(of: appState.isVoiceInUse) { _, inUse in
             // Voice took the microphone: dictation steps aside.
             if inUse { dictation.cancel() }
         }
@@ -290,7 +290,7 @@ struct GroupRoomComposer: View {
             matching: .any(of: [.images, .videos])
         )
         .conduitOutOfProcessAccentTint()
-        .onChange(of: photoItems) { _, items in
+        .onChangeCompat(of: photoItems) { _, items in
             guard !items.isEmpty else { return }
             photoItems = []
             importPhotos(items)

@@ -710,19 +710,19 @@ struct V2ChatsView: View {
         .v2ListNavigationBar()
         .navigationTitle(V2Tab.chats.title)
         .background { searchCommand }
-        .onChange(of: shell.hasChatBeside, initial: true) { _, beside in
+        .onChangeCompat(of: shell.hasChatBeside, initial: true) { _, beside in
             updates.coalesces = beside
         }
         // Projects hidden, from the Settings tap or from a preference another
         // device or window wrote: clear the stored page once it's seen, so
         // showing Projects again doesn't resurrect a page the user was moved
         // off. The resolve step already keeps the list on Sessions until then.
-        .onChange(of: sessionsBar.showsProjects, initial: true) { _, shows in
+        .onChangeCompat(of: sessionsBar.showsProjects, initial: true) { _, shows in
             if V2SessionsBarControls.hidesStoredProjectsPage(sessionPresentationRaw, showsProjects: shows) {
                 sessionPresentationRaw = "sessions"
             }
         }
-        .onChange(of: visibility, initial: true) { was, now in
+        .onChangeCompat(of: visibility, initial: true) { was, now in
             let shown = now.isShown
             updates.follow(now, from: was)
             // Anything over the list (a chat, a page, another tab) puts the
@@ -738,7 +738,7 @@ struct V2ChatsView: View {
         }
         // Here rather than on the chats list, so an activation that arrives
         // while Projects is shown still opens its section on the way back.
-        .onChange(of: appState.activeSessionId) { _, active in
+        .onChangeCompat(of: appState.activeSessionId) { _, active in
             pendingSectionReveal = active
             revealActiveSection()
         }
@@ -801,12 +801,12 @@ struct V2ChatsView: View {
             await appState.runAllProfilesCatalogPolling()
         }
         // Searching is looking at the list: it catches up at once.
-        .onChange(of: searchText) { _, _ in
+        .onChangeCompat(of: searchText) { _, _ in
             if isShown { appState.noteChatListInteraction() }
         }
         // Back in the app over the list: it reads the catalog again if its
         // last read is old (a chat started elsewhere meanwhile).
-        .onChange(of: scenePhase) { _, phase in
+        .onChangeCompat(of: scenePhase) { _, phase in
             // Off screen, a scroll may never report coming to rest.
             if phase != .active { updates.endScrolling() }
             if phase == .active, isShown, listInView {
@@ -1857,16 +1857,16 @@ struct V2ChatsView: View {
             guard !Task.isCancelled else { return }
             offersDesktop = offer
         }
-        .onChange(of: contentSearchKey, initial: true) { _, _ in updateContentSearch() }
-        .onChange(of: appState.activeSessionId) { _, _ in revealActiveNestAncestors() }
-        .onChange(of: displayed) { _, _ in
+        .onChangeCompat(of: contentSearchKey, initial: true) { _, _ in updateContentSearch() }
+        .onChangeCompat(of: appState.activeSessionId) { _, _ in revealActiveNestAncestors() }
+        .onChangeCompat(of: displayed) { _, _ in
             revealActiveNestAncestors()
             revealActiveSection()
         }
-        .onChange(of: appState.pinnedSessionIDs) { _, _ in revealActiveNestAncestors() }
-        .onChange(of: appState.voiceSessionTagsByKey) { _, _ in revealActiveNestAncestors() }
-        .onChange(of: appState.voiceCallChatLinksRevision) { _, _ in revealActiveNestAncestors() }
-        .onChange(of: appState.activeProfile) { _, _ in
+        .onChangeCompat(of: appState.pinnedSessionIDs) { _, _ in revealActiveNestAncestors() }
+        .onChangeCompat(of: appState.voiceSessionTagsByKey) { _, _ in revealActiveNestAncestors() }
+        .onChangeCompat(of: appState.voiceCallChatLinksRevision) { _, _ in revealActiveNestAncestors() }
+        .onChangeCompat(of: appState.activeProfile) { _, _ in
             revealLatch = NestRevealLatch()
             revealActiveNestAncestors()
         }
@@ -2618,7 +2618,7 @@ struct V2ChatsView: View {
                     .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)
             } else if displayedProjects.isEmpty && !isSearching && appState.projectsLoadFailed {
-                ContentUnavailableView {
+                ContentUnavailableViewCompat {
                     Label(AppLocalization.string("Couldn’t Load Projects", table: .chat), systemImage: "exclamationmark.triangle")
                 } description: {
                     Text(AppLocalization.string("Hermes didn’t answer. Pull down or try again.", table: .chat))
@@ -2630,7 +2630,7 @@ struct V2ChatsView: View {
                 .listRowBackground(Color.clear)
                 .listRowSeparator(.hidden)
             } else if displayedProjects.isEmpty && !(isSearching && !pinned.isEmpty) {
-                ContentUnavailableView {
+                ContentUnavailableViewCompat {
                     Label(isSearching ? AppLocalization.string("No Matching Projects", table: .chat) : AppLocalization.string("No Projects", table: .chat),
                           systemImage: "folder")
                 } description: {
@@ -3634,7 +3634,7 @@ struct V2SectionListRecovery: ViewModifier {
                     generation += 1
                 }
                 .onDisappear { moving = false }
-                .onChange(of: scenePhase) { _, phase in
+                .onChangeCompat(of: scenePhase) { _, phase in
                     if phase != .active { moving = false }
                 }
         } else {

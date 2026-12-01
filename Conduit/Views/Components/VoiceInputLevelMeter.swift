@@ -43,7 +43,7 @@ struct VoiceInputLevelMeter: View {
         .accessibilityLabel(Text("Microphone input level"))
         .accessibilityValue(Text(accessibilityValue))
         .onAppear { animatedFraction = targetFraction }
-        .onChange(of: targetFraction) { _, newValue in
+        .onChangeCompat(of: targetFraction) { _, newValue in
             // Assignment only: the per-bar animation modifier owns motion,
             // so level events never stack conflicting animation transactions.
             animatedFraction = newValue

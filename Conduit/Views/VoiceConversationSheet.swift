@@ -502,7 +502,7 @@ extension VoiceConversationSheet {
         }
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: showsTranscript)
         // VoiceOver hears the conversation change state, not every word.
-        .onChange(of: callPhase) { _, _ in
+        .onChangeCompat(of: callPhase) { _, _ in
             AccessibilityNotification.Announcement(statusTitle).post()
         }
         .sheet(item: $selectedJob, onDismiss: {
@@ -707,7 +707,7 @@ extension VoiceConversationSheet {
             .padding(.horizontal, 16)
             .padding(.vertical, 8)
         }
-        .defaultScrollAnchor(.bottom)
+        .defaultScrollAnchorCompat(.bottom)
         .transition(.opacity)
     }
 
@@ -841,7 +841,7 @@ struct VoicePushToTalkControl<Face: View>: View {
             )
             // The controller ended the turn under the finger: the button
             // stops looking pressed.
-            .onChange(of: controller.isPushToTalkHeld) { _, held in
+            .onChangeCompat(of: controller.isPushToTalkHeld) { _, held in
                 if !held, isPressed {
                     isPressed = false
                     isCancelling = false
@@ -850,7 +850,7 @@ struct VoicePushToTalkControl<Face: View>: View {
             // A sheet closing under a held finger, or a touch the system
             // takes away (a call, the app switcher), never sends.
             .onDisappear { cancelHeldPress() }
-            .onChange(of: scenePhase) { _, phase in
+            .onChangeCompat(of: scenePhase) { _, phase in
                 if phase != .active { cancelHeldPress() }
             }
             .accessibilityElement(children: .ignore)

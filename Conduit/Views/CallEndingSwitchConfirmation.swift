@@ -71,7 +71,7 @@ private struct CallEndingSwitchConfirmationModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-        .onChange(of: appState.isVoiceCallInProgress) { _, _ in
+        .onChangeCompat(of: appState.isVoiceCallInProgress) { _, _ in
             appState.closeCallEndingSwitchOnceCallsEnd(&pending)
         }
         .confirmationDialog(

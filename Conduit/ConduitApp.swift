@@ -450,7 +450,7 @@ struct ConduitApp: App {
             // exactly those views — the root is never rebuilt, and
             // navigation/composer/sheet/window-claim state is untouched.
             .environment(\.locale, appLanguage.resolvedLocale)
-            .onChange(of: appLanguage.selection) { _, _ in
+            .onChangeCompat(of: appLanguage.selection) { _, _ in
                 // AppState-owned display caches (slash command descriptions)
                 // re-resolve outside SwiftUI state, so view re-renders alone
                 // cannot refresh them.
@@ -592,7 +592,7 @@ struct ConduitApp: App {
             .task { ConduitChatSpotlight.refresh(from: WidgetSnapshotStore.production) }
             // A Reply a newer tap replaced, its route running or not
             // (offline, between retries): its words wait in its chat's draft.
-            .onChange(of: notifications.replacedReplies, initial: true) {
+            .onChangeCompat(of: notifications.replacedReplies, initial: true) {
                 for target in notifications.takeReplacedReplies() {
                     if let reply = target.reply { appState.keepNotificationReply(reply, for: target) }
                 }

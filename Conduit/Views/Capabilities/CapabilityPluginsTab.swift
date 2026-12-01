@@ -335,7 +335,7 @@ struct PluginRestartCard: View {
         .padding(16)
         .settingsCard()
         .gatewayRestartConfirmation(isPresented: $confirmingRestart)
-        .onChange(of: appState.activeGatewayRestart) { _, state in
+        .onChangeCompat(of: appState.activeGatewayRestart) { _, state in
             if case .restarted = state { onRestarted() }
         }
     }

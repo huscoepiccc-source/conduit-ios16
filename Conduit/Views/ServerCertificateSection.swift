@@ -44,7 +44,7 @@ struct ServerCertificateSection: View {
                     .fixedSize(horizontal: false, vertical: true)
                 content(for: url)
             }
-            .onChange(of: address) { _, _ in reset() }
+            .onChangeCompat(of: address) { _, _ in reset() }
             .onDisappear { checkTask?.cancel() }
         }
     }

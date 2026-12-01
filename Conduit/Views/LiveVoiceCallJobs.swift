@@ -375,7 +375,7 @@ struct LiveVoiceJobResultSheet: View {
             .navigationTitle(job?.title ?? "")
             .navigationBarTitleDisplayMode(.inline)
             .onAppear { lastSeen = job }
-            .onChange(of: jobs.jobs.first { $0.id == jobID }) { _, current in
+            .onChangeCompat(of: jobs.jobs.first { $0.id == jobID }) { _, current in
                 if let current { lastSeen = current }
             }
             .toolbar {
@@ -386,7 +386,7 @@ struct LiveVoiceJobResultSheet: View {
                 // link only reaches chats on the one in use.
                 if let job, job.profile == nil || job.profile == appState.activeProfile,
                    let id = Self.chatID(job) {
-                    ToolbarItem(placement: .topBarLeading) {
+                    ToolbarItem(placement: .topBarLeadingCompat) {
                         Button("Open chat") { onOpenChat(id) }
                     }
                 }
@@ -560,7 +560,7 @@ struct LiveVoiceJobWaitingCard: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .conduitGlassControl(cornerRadius: 16)
         // Picks belong to one question: the next in a batch starts clean.
-        .onChange(of: job.waitingQuestion.flatMap { HermesCallWaiting(clarify: $0)?.openQuestion?.id }) { _, _ in picked = [] }
+        .onChangeCompat(of: job.waitingQuestion.flatMap { HermesCallWaiting(clarify: $0)?.openQuestion?.id }) { _, _ in picked = [] }
         .disabled(sending)
     }
 

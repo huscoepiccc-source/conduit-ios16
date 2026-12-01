@@ -48,13 +48,13 @@ struct LoginAddressStep: View {
                         .frame(minHeight: geometry.size.height)
                 }
                 .scrollDismissesKeyboard(.interactively)
-                .onChange(of: focusedField) { _, field in
+                .onChangeCompat(of: focusedField) { _, field in
                     guard let field else { return }
                     withAnimation(.easeOut(duration: 0.25)) {
                         proxy.scrollTo(field, anchor: .center)
                     }
                 }
-                .onChange(of: revealCloudflare) { _, requested in
+                .onChangeCompat(of: revealCloudflare) { _, requested in
                     guard requested else { return }
                     revealCloudflare = false
                     // One runloop turn later: the fields mount in the same
@@ -317,7 +317,7 @@ struct LoginCredentialsPage: View {
                             .frame(minHeight: geometry.size.height)
                     }
                     .scrollDismissesKeyboard(.interactively)
-                    .onChange(of: focusedField) { _, field in
+                    .onChangeCompat(of: focusedField) { _, field in
                         guard let field else { return }
                         withAnimation(.easeOut(duration: 0.25)) {
                             proxy.scrollTo(field, anchor: .center)
@@ -339,7 +339,7 @@ struct LoginCredentialsPage: View {
                 focusedField = .password
             }
         }
-        .onChange(of: scenePhase) { _, phase in
+        .onChangeCompat(of: scenePhase) { _, phase in
             // Face ID may have been set up meanwhile.
             if phase == .active { flow.refreshBiometrics() }
         }
@@ -542,9 +542,9 @@ struct LoginDashboardsScreen: View {
         // Keychain reads stay off the render path: the kinds are worked out
         // when the list or the sign-in state changes.
         .task { refreshSignIns() }
-        .onChange(of: appState.savedDashboardRegistry) { _, _ in refreshSignIns() }
-        .onChange(of: appState.isConnecting) { _, _ in refreshSignIns() }
-        .onChange(of: flow.isWorking) { _, _ in refreshSignIns() }
+        .onChangeCompat(of: appState.savedDashboardRegistry) { _, _ in refreshSignIns() }
+        .onChangeCompat(of: appState.isConnecting) { _, _ in refreshSignIns() }
+        .onChangeCompat(of: flow.isWorking) { _, _ in refreshSignIns() }
         .confirmationDialog(
             AppLocalization.string("Remove Dashboard?", table: .connection),
             isPresented: Binding(

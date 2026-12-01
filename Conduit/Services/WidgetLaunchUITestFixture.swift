@@ -322,7 +322,7 @@ struct WidgetLaunchUITestFixtureModifier: ViewModifier {
                         do { try await Task.sleep(for: .milliseconds(100)) } catch { return }
                     }
                 }
-                .onChange(of: scenePhase) { _, phase in
+                .onChangeCompat(of: scenePhase) { _, phase in
                     // RootView owns the real lifecycle transition. This fixture
                     // only samples coordinator state and never synthesizes it.
                     if phase == .active {

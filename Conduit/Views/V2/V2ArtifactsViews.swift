@@ -134,7 +134,7 @@ struct ChatArtifactsContent: View {
             switch tab {
             case .made:
                 if sessionIDs.isEmpty {
-                    ContentUnavailableView {
+                    ContentUnavailableViewCompat {
                         Label("No Artifacts Yet", systemImage: "square.grid.2x2")
                     } description: {
                         Text("Files, pages and links from this chat show up here once Hermes has saved it.")
@@ -178,14 +178,14 @@ struct ChatArtifactsSheet: View {
             .navigationTitle(tab == .made ? Text("In This Chat") : Text("Folder"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItem(placement: .topBarTrailingCompat) {
                     Button("Done") { dismiss() }
                 }
             }
         }
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
-        .onChange(of: tab) { _, now in onTabChange(now) }
+        .onChangeCompat(of: tab) { _, now in onTabChange(now) }
     }
 }
 
@@ -364,7 +364,7 @@ private struct ArtifactsList: View {
         // Every list over these stores opens on what this one shows now,
         // once every store is in: a read left before a later store answered
         // would leave that store's rows out of the other list's first paint.
-        .onChange(of: feed) { _, now in
+        .onChangeCompat(of: feed) { _, now in
             guard let now, let key = loadedKey, failure == nil, now.sources == key.sources else { return }
             ArtifactsShownFeeds.keep(now, for: key)
         }
@@ -637,7 +637,7 @@ private struct ArtifactsList: View {
                 symbol: "arrow.down.circle"
             )
         } else if items.isEmpty, let savedFailure {
-            ContentUnavailableView {
+            ContentUnavailableViewCompat {
                 Label("Saved artifacts couldn't load", systemImage: "exclamationmark.triangle")
             } description: {
                 Text(verbatim: savedFailure)
@@ -700,7 +700,7 @@ private struct ArtifactsList: View {
 
     private func unavailable(title: Text, detail: Text, symbol: String, retry: Bool = false,
                              showMissingAction: Bool = false) -> some View {
-        ContentUnavailableView {
+        ContentUnavailableViewCompat {
             Label { title } icon: { Image(systemName: symbol) }
         } description: {
             detail
@@ -1707,7 +1707,7 @@ private struct ArtifactsListChrome: ViewModifier {
                 .pageSearchable(text: $query, prompt: Text("Search names and chats"))
                 .toolbar {
                     if offersMissing {
-                        ToolbarItem(placement: .topBarTrailing) {
+                        ToolbarItem(placement: .topBarTrailingCompat) {
                             Menu {
                                 Toggle("Show Missing Files", isOn: $showMissing)
                             } label: {

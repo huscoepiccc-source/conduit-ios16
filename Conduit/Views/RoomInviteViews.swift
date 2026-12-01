@@ -189,7 +189,7 @@ struct RoomInviteSheet: View {
         }
         .task(id: inviteID) { await follow() }
         // Another dashboard's invites are another Hermes'.
-        .onChange(of: appState.activeDashboardID) { _, _ in dismiss() }
+        .onChangeCompat(of: appState.activeDashboardID) { _, _ in dismiss() }
     }
 
     @ViewBuilder
@@ -457,7 +457,7 @@ struct RoomInviteChoicesView: View {
                 .settingsCaption()
             }
         }
-        .onChange(of: choices) { _, _ in Haptics.selection() }
+        .onChangeCompat(of: choices) { _, _ in Haptics.selection() }
         .navigationTitle(name)
         .navigationBarTitleDisplayMode(.inline)
     }

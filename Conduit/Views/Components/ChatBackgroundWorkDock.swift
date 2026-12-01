@@ -62,7 +62,7 @@ struct ChatBackgroundWorkDock: View {
         .padding(.horizontal, 12)
         .padding(.bottom, shows ? 6 : 0)
         .animation(ConduitMotion.ease(reduceMotion: reduceMotion), value: line)
-        .onChange(of: chatKey) {
+        .onChangeCompat(of: chatKey) {
             tasks = []
             seenOpen = []
             listedProcesses = []
@@ -71,7 +71,7 @@ struct ChatBackgroundWorkDock: View {
             showsSheet = false
         }
         // New work (a task that opens again, a new command) shows the line again.
-        .onChange(of: line.settled) { _, settled in if !settled { hidden = false } }
+        .onChangeCompat(of: line.settled) { _, settled in if !settled { hidden = false } }
         // Read as the chat opens (mid-turn too) and as each turn ends, then
         // every 15 s while something still runs and the chat shows. A side
         // whose first read failed (the socket not back yet) tries again for a

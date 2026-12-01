@@ -118,7 +118,7 @@ private struct ComposerLayoutFromWidth: ViewModifier {
                 GeometryReader { proxy in
                     Color.clear
                         .onAppear { width = proxy.size.width }
-                        .onChange(of: proxy.size.width) { _, newWidth in width = newWidth }
+                        .onChangeCompat(of: proxy.size.width) { _, newWidth in width = newWidth }
                 }
             }
     }

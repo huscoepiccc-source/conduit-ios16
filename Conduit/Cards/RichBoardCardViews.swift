@@ -34,7 +34,7 @@ struct RichBoardLayout: View {
                     .id(cards[min(selected, cards.count - 1)])
             }
             // A live update with fewer cards leaves the last one picked.
-            .onChange(of: cards.count) { _, count in
+            .onChangeCompat(of: cards.count) { _, count in
                 if selected >= count { selected = max(count - 1, 0) }
             }
         } else {

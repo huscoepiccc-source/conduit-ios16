@@ -140,7 +140,7 @@ struct ConnectionSetupView: View {
                     }
                 }
             }
-            .onChange(of: flow.step) { _, newStep in
+            .onChangeCompat(of: flow.step) { _, newStep in
                 // A sign-in started from this step opens nothing elsewhere.
                 stopRepairSignIn()
                 // Leaving the test screen for any editable step cancels the
@@ -156,7 +156,7 @@ struct ConnectionSetupView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 if flow.canGoBack {
-                    ToolbarItem(placement: .topBarLeading) {
+                    ToolbarItem(placement: .topBarLeadingCompat) {
                         Button {
                             flow.back()
                         } label: {
@@ -176,7 +176,7 @@ struct ConnectionSetupView: View {
             // The alert is worded for the call state it opened in: a call
             // that ends or starts under it closes it, so an answer about one
             // call never ends another (issue 2460). Repair asks again.
-            .onChange(of: appState.isVoiceCallInProgress) { _, _ in
+            .onChangeCompat(of: appState.isVoiceCallInProgress) { _, _ in
                 repairAddressConflict = nil
             }
             .alert("Already a Saved Dashboard", isPresented: Binding(

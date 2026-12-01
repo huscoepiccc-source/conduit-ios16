@@ -747,8 +747,8 @@ struct ChatView: View {
 
     private func lifecycleObservers(content: some View) -> some View {
         content
-            .onChange(of: appState.chatTranscriptRevision) { appState.refreshChatCards() }
-            .onChange(of: appState.activeSessionId) { appState.refreshChatCards() }
+            .onChangeCompat(of: appState.chatTranscriptRevision) { appState.refreshChatCards() }
+            .onChangeCompat(of: appState.activeSessionId) { appState.refreshChatCards() }
             .onAppear {
                 appState.refreshChatCards()
                 installScrollerCallbacks()
@@ -829,10 +829,10 @@ struct ChatView: View {
                     try? await Task.sleep(for: ChatAwaitingAgentsLine.refreshInterval)
                 }
             }
-            .onChange(of: stopsAtReplyStart) { _, _ in
+            .onChangeCompat(of: stopsAtReplyStart) { _, _ in
                 scroller.replyStartPreferenceChanged()
             }
-            .onChange(of: scenePhase) { _, phase in
+            .onChangeCompat(of: scenePhase) { _, phase in
                 // In the background iOS still lays this view out for
                 // app-switcher snapshots, and a backgrounded app gets little
                 // CPU; the scroller leaves the offset alone until it is back.
@@ -845,7 +845,7 @@ struct ChatView: View {
             // Keyed by the rows' revision: comparing the rows themselves,
             // message by message, cost each update of a Bot Chat's open (a
             // device trace, 2026-11-24).
-            .onChange(of: appState.chatRowsOnScreenKey) { _, _ in
+            .onChangeCompat(of: appState.chatRowsOnScreenKey) { _, _ in
                 scroller.transcriptChanged(
                     messages: appState.chatRowsOnScreen,
                     transcriptRevision: appState.chatTranscriptRevision,
@@ -858,7 +858,7 @@ struct ChatView: View {
             // changing; the scroller still learns they're the chat's now, so
             // the next turn arms the hold. Either order with the rows'
             // change works: the second call finds them unchanged.
-            .onChange(of: showsOfflineCopy) { _, _ in
+            .onChangeCompat(of: showsOfflineCopy) { _, _ in
                 scroller.transcriptChanged(
                     messages: appState.chatRowsOnScreen,
                     transcriptRevision: appState.chatTranscriptRevision,
@@ -867,24 +867,24 @@ struct ChatView: View {
                     activeSessionKey: drawnScrollSessionKey
                 )
             }
-            .onChange(of: appState.pendingClarifyMessageID) { _, id in
+            .onChangeCompat(of: appState.pendingClarifyMessageID) { _, id in
                 scroller.trackMessageVisibility(of: id)
                 revealPendingNeedsYou()
             }
             // An Artifacts screen's "Show in chat": once the row is in and
             // any restore is done.
-            .onChange(of: appState.chatTranscriptRevision) { _, _ in
+            .onChangeCompat(of: appState.chatTranscriptRevision) { _, _ in
                 revealPendingArtifact()
                 revealPendingPinnedReply()
                 revealPendingNeedsYou()
                 appState.refreshOpenChatPinnedReplies()
             }
-            .onChange(of: appState.pendingArtifactReveal) { _, _ in revealPendingArtifact() }
-            .onChange(of: appState.pendingPinnedReplyReveal) { _, _ in revealPendingPinnedReply() }
+            .onChangeCompat(of: appState.pendingArtifactReveal) { _, _ in revealPendingArtifact() }
+            .onChangeCompat(of: appState.pendingPinnedReplyReveal) { _, _ in revealPendingPinnedReply() }
             // The Needs you list's or banner's Open: the chat's waiting card.
-            .onChange(of: appState.pendingNeedsYouReveal) { _, _ in revealPendingNeedsYou() }
+            .onChangeCompat(of: appState.pendingNeedsYouReveal) { _, _ in revealPendingNeedsYou() }
             // A "Replying to" card's tap (issue 1420): the reply it quoted.
-            .onChange(of: appState.pendingQuotedReplyJump) { _, jump in
+            .onChangeCompat(of: appState.pendingQuotedReplyJump) { _, jump in
                 guard let jump else { return }
                 appState.pendingQuotedReplyJump = nil
                 scroller.explicitMessageRequested(id: jump.messageID)
@@ -894,7 +894,7 @@ struct ChatView: View {
                 revealPendingPinnedReply()
                 revealPendingNeedsYou()
             }
-            .onChange(of: appState.chatResumeRestorationRequest) { oldRequest, newRequest in
+            .onChangeCompat(of: appState.chatResumeRestorationRequest) { oldRequest, newRequest in
                 guard oldRequest != nil, newRequest == nil else { return }
                 // The published request disappeared on the AppState side
                 // (completed/abandoned/cancelled elsewhere).
@@ -1068,18 +1068,18 @@ struct ChatView: View {
 
     private func sessionObservers(content: some View) -> some View {
         content
-            .onChange(of: appState.chatScrollRequest) { _, _ in
+            .onChangeCompat(of: appState.chatScrollRequest) { _, _ in
                 ChatViewportWatch.shared.command("explicitLatest (send pulse)")
                 requestLatest(animated: false, armsReplyHold: true)
             }
-            .onChange(of: appState.chatReplyStartLandingRequest) { _, _ in
+            .onChangeCompat(of: appState.chatReplyStartLandingRequest) { _, _ in
                 takeReplyStartLanding()
             }
-            .onChange(of: appState.chatScrollToTopRequest) { _, request in
+            .onChangeCompat(of: appState.chatScrollToTopRequest) { _, request in
                 ChatViewportWatch.shared.command("explicitTop request=\(request)")
                 scroller.explicitTopRequested()
             }
-            .onChange(of: appState.activeSessionId) { _, _ in
+            .onChangeCompat(of: appState.activeSessionId) { _, _ in
                 ChatViewportWatch.shared.command(
                     "sessionChanged viaNotification=\(appState.isOpeningNotificationSession)"
                 )
@@ -1094,7 +1094,7 @@ struct ChatView: View {
             // own until it opens; once the copy is the live chat's, or gone,
             // the live chat's key takes over, which isn't a switch for the
             // same chat.
-            .onChange(of: appState.savedCopyScrollSessionKey) { _, _ in
+            .onChangeCompat(of: appState.savedCopyScrollSessionKey) { _, _ in
                 scroller.renderedSessionChanged(
                     to: drawnScrollSessionKey,
                     identity: appState.activeChatScrollSessionIdentity,
@@ -1102,7 +1102,7 @@ struct ChatView: View {
                     viewportTransitionGeneration: appState.chatViewportTransitionGeneration
                 )
             }
-            .onChange(of: appState.activeProfile) { _, _ in
+            .onChangeCompat(of: appState.activeProfile) { _, _ in
                 ChatViewportWatch.shared.command(
                     "profileChanged viaNotification=\(appState.isOpeningNotificationSession)"
                 )
@@ -1121,13 +1121,13 @@ struct ChatView: View {
                     viewportTransitionGeneration: appState.chatViewportTransitionGeneration
                 )
             }
-            .onChange(of: appState.activeChatScrollSessionIdentity) { _, _ in
+            .onChangeCompat(of: appState.activeChatScrollSessionIdentity) { _, _ in
                 scroller.activeIdentityRefreshed(
                     identity: appState.activeChatScrollSessionIdentity,
                     key: drawnScrollSessionKey
                 )
             }
-            .onChange(of: appState.isOpeningNotificationSession) { _, isOpening in
+            .onChangeCompat(of: appState.isOpeningNotificationSession) { _, isOpening in
                 if isOpening {
                     ChatViewportWatch.shared.command("notificationHandoffBegan")
                     scroller.notificationHandoffBegan()
@@ -1314,7 +1314,7 @@ private struct ChatJumpControls: View {
                 .padding(.bottom, 14)
             }
         }
-        .onChange(of: inputs.isFollowingLatest) { _, _ in followingChanged() }
+        .onChangeCompat(of: inputs.isFollowingLatest) { _, _ in followingChanged() }
     }
 }
 
@@ -4991,7 +4991,7 @@ struct ApprovalCommandBox<Content: View>: View {
             }
             .scrollBounceBehavior(.basedOnSize, axes: .vertical)
             .scrollIndicators(.visible)
-            .scrollIndicatorsFlash(onAppear: true)
+            .scrollIndicatorsFlashCompat(onAppear: true)
         }
     }
 }
@@ -5405,7 +5405,7 @@ struct InputPromptCard: View {
             }
             .padding(16)
             .chatCard(cornerRadius: 22, tint: statusColor(for: prompt.status).opacity(0.08))
-            .onChange(of: prompt.status) { _, status in
+            .onChangeCompat(of: prompt.status) { _, status in
                 // Drop the typed value once the request is settled either
                 // way. A failed send (.error) keeps it so the user can retry
                 // without retyping; it never leaves this view's state.

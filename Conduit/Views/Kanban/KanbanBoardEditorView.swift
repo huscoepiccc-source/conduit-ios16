@@ -172,7 +172,7 @@ struct KanbanBoardEditorView: View {
         // Board Settings belongs to a CONCRETE loaded board: dismiss it the
         // moment the loaded board identity changes (the store fails closed
         // underneath even if a race slips through).
-        .onChange(of: store.loadedBoardSlug) { _, _ in
+        .onChangeCompat(of: store.loadedBoardSlug) { _, _ in
             if !isCreate { dismiss() }
         }
     }

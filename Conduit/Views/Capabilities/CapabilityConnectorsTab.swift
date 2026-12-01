@@ -414,8 +414,8 @@ struct ConnectorKeysSection: View {
         }
         // Another server's page, or another profile's store: nothing typed
         // carries over.
-        .onChange(of: name) { _, _ in drafts = [:]; note = nil }
-        .onChange(of: store.generation) { _, _ in drafts = [:]; note = nil }
+        .onChangeCompat(of: name) { _, _ in drafts = [:]; note = nil }
+        .onChangeCompat(of: store.generation) { _, _ in drafts = [:]; note = nil }
     }
 
     private func save() {
@@ -573,11 +573,11 @@ struct ConnectorDetailPage: View {
             // Safari covering the page isn't leaving it.
             if browser == nil { cancelSignIn() }
         }
-        .onChange(of: appState.currentCapabilitiesOwner) { _, _ in cancelSignIn() }
-        .onChange(of: appState.client.map { ObjectIdentifier($0) }) { _, _ in cancelSignIn() }
-        .onChange(of: name) { _, _ in cancelSignIn() }
-        .onChange(of: store.generation) { _, _ in cancelSignIn() }
-        .onChange(of: server) { _, _ in cancelSignIn() }
+        .onChangeCompat(of: appState.currentCapabilitiesOwner) { _, _ in cancelSignIn() }
+        .onChangeCompat(of: appState.client.map { ObjectIdentifier($0) }) { _, _ in cancelSignIn() }
+        .onChangeCompat(of: name) { _, _ in cancelSignIn() }
+        .onChangeCompat(of: store.generation) { _, _ in cancelSignIn() }
+        .onChangeCompat(of: server) { _, _ in cancelSignIn() }
         .fullScreenCover(item: $browser, onDismiss: {
             cancelSignIn()
             browserClosing = false

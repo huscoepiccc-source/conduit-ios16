@@ -184,7 +184,7 @@ struct PastedTextSheet: View {
         NavigationStack {
             Group {
                 if unreadable {
-                    ContentUnavailableView {
+                    ContentUnavailableViewCompat {
                         Label(AppLocalization.string("Conduit couldn't read the pasted text.", table: .chat), systemImage: "doc.text")
                     }
                 } else if original == nil {
@@ -211,7 +211,7 @@ struct PastedTextSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 if actions != nil, original != nil {
-                    ToolbarItem(placement: .topBarLeading) {
+                    ToolbarItem(placement: .topBarLeadingCompat) {
                         Button(AppLocalization.string("Paste as text", table: .chat)) {
                             Haptics.selection()
                             closing = .insert
@@ -220,7 +220,7 @@ struct PastedTextSheet: View {
                         .accessibilityIdentifier("composer.pastedText.insert")
                     }
                 }
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItem(placement: .topBarTrailingCompat) {
                     Button(AppLocalization.string("Done")) { dismiss() }
                 }
             }

@@ -61,7 +61,7 @@ struct ShortcutInboxSettingsPage: View {
                     Toggle(isOn: $leavesOutJunk) {
                         Text(AppLocalization.string("Leave out junk", table: .phone))
                     }
-                    .onChange(of: leavesOutJunk) { _, on in ShortcutJunkFilter.setOn(on) }
+                    .onChangeCompat(of: leavesOutJunk) { _, on in ShortcutJunkFilter.setOn(on) }
                     .accessibilityIdentifier("settings.shortcut-inbox.junk")
                     Text(AppLocalization.string("When this is on, Apple Intelligence on this iPhone sorts notifications, messages and emails before they're logged and leaves out what looks like marketing, newsletters, spam or app nudges. It's told to keep anything from a person, bills, deliveries and alerts, but it can get one wrong. When it's unsure or takes too long, the event is logged.", table: .phone))
                         .scaledFont(.caption)

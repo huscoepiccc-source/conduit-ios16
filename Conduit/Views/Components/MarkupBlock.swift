@@ -108,7 +108,7 @@ struct MarkupBlock: View {
         // Another page (the theme or text size changed, Try again) draws in
         // the same room and shows once it reports; a failure the page before
         // reported goes with it (`outcome`).
-        .onChange(of: key) {
+        .onChangeCompat(of: key) {
             cardHeight.pageReplaced()
         }
     }
@@ -441,7 +441,7 @@ struct MarkupPreviewSheet: View {
             }
             .navigationTitle(document.kind == .mermaid ? AppLocalization.string("Diagram", table: .chat) : AppLocalization.string("Formula", table: .chat))
             .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .topBarTrailing) { Button("Done") { dismiss() } } }
+            .toolbar { ToolbarItem(placement: .topBarTrailingCompat) { Button("Done") { dismiss() } } }
         }
     }
 }

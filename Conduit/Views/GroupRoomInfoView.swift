@@ -83,7 +83,7 @@ struct GroupRoomInfoSheet: View {
                 Text(verbatim: RoomBlock.message(target.name))
             }
             // A Block asked for on one dashboard isn't confirmed on another.
-            .onChange(of: appState.activeDashboardID) { _, _ in blocking = nil }
+            .onChangeCompat(of: appState.activeDashboardID) { _, _ in blocking = nil }
             .confirmationDialog(RoomLeaveText.leaveTitle, isPresented: $confirmingLeave, titleVisibility: .visible) {
                 Button(AppLocalization.string("Leave Room", table: .rooms), role: .destructive) {
                     leave()
@@ -109,7 +109,7 @@ struct GroupRoomInfoSheet: View {
             .onAppear { presence.shown = true }
             .onDisappear { presence.shown = false }
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItem(placement: .topBarTrailingCompat) {
                     Button(AppLocalization.string("Done")) { dismiss() }
                 }
             }
@@ -120,7 +120,7 @@ struct GroupRoomInfoSheet: View {
         .onAppear { roomID = openRoomKey }
         // Who left or was taken out since the room opened.
         .task { await appState.refreshActiveRoomPeople() }
-        .onChange(of: openRoomKey) { _, id in
+        .onChangeCompat(of: openRoomKey) { _, id in
             if id != roomID { dismiss() }
         }
     }
@@ -559,7 +559,7 @@ struct RoomAgentChoicesView: View {
             )
             .lineLimit(3...8)
             .settingsEditorBox()
-            .onChange(of: noteDraft) { _, text in
+            .onChangeCompat(of: noteDraft) { _, text in
                 let clipped = RoomChoicesClient.clippedNote(text)
                 if clipped != text { noteDraft = clipped }
             }

@@ -44,13 +44,13 @@ struct V2FinishSetupCard: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("finish-setup.card")
-        .onChange(of: status.isComplete, initial: true) { _, complete in
+        .onChangeCompat(of: status.isComplete, initial: true) { _, complete in
             guard complete else { return }
             withAnimation(ConduitMotion.ease(reduceMotion: reduceMotion)) { appState.endFinishSetup() }
         }
         .task { await notifications.refresh() }
         // Back from Settings: notifications may be allowed now.
-        .onChange(of: scenePhase) { _, phase in
+        .onChangeCompat(of: scenePhase) { _, phase in
             guard phase == .active else { return }
             Task { await notifications.refresh() }
         }

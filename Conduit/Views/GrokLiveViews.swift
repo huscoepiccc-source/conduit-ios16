@@ -140,11 +140,11 @@ struct GrokLiveSettingsSection: View {
             }
         }
         .task { if enabled { await check() } }
-        .onChange(of: model.enabled) { _, newValue in enabled = newValue }
-        .onChange(of: model.memory) { _, newValue in memory = newValue }
-        .onChange(of: model.personality) { _, newValue in personality = newValue }
-        .onChange(of: model.saveCalls) { _, newValue in saveCalls = newValue }
-        .onChange(of: model.speakerBargeIn) { _, newValue in speakerBargeIn = newValue }
+        .onChangeCompat(of: model.enabled) { _, newValue in enabled = newValue }
+        .onChangeCompat(of: model.memory) { _, newValue in memory = newValue }
+        .onChangeCompat(of: model.personality) { _, newValue in personality = newValue }
+        .onChangeCompat(of: model.saveCalls) { _, newValue in saveCalls = newValue }
+        .onChangeCompat(of: model.speakerBargeIn) { _, newValue in speakerBargeIn = newValue }
     }
 
     private func check() async {

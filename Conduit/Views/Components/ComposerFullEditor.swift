@@ -81,7 +81,7 @@ struct ComposerFullEditor<Attachments: View, DictateButton: View, ActionButton: 
                     onSubmitFromReturn: onSubmitFromReturn,
                     onLongTextPaste: onLongTextPaste
                 )
-                .onChange(of: text) { _, newText in
+                .onChangeCompat(of: text) { _, newText in
                     if isFocused { onUserEdit(newText) }
                 }
             }

@@ -229,7 +229,7 @@ struct V2PulsePage: View {
     @ToolbarContentBuilder
     private var pageToolbar: some ToolbarContent {
         if offersQuietToday {
-            ToolbarItem(placement: .topBarTrailing) {
+            ToolbarItem(placement: .topBarTrailingCompat) {
                 Button {
                     quiet(true)
                 } label: {
@@ -240,7 +240,7 @@ struct V2PulsePage: View {
             }
         }
         if appState.pulseExplainsLearning {
-            ToolbarItem(placement: .topBarTrailing) {
+            ToolbarItem(placement: .topBarTrailingCompat) {
                 Button {
                     showsLeftOut = true
                 } label: {
@@ -249,7 +249,7 @@ struct V2PulsePage: View {
                 .accessibilityIdentifier("pulse.left-out")
             }
         }
-        ToolbarItem(placement: .topBarTrailing) {
+        ToolbarItem(placement: .topBarTrailingCompat) {
             Button {
                 showsLearned = true
             } label: {
@@ -309,7 +309,7 @@ struct V2PulsePage: View {
         }
         // Another tab selected over a page kept mounted: the visit ends as if
         // it had gone, so the next one marks its own new cards.
-        .onChange(of: shell.isTabActive) { _, active in
+        .onChangeCompat(of: shell.isTabActive) { _, active in
             if !active {
                 leaveVisit()
                 appState.pulseShownDashboardID = nil
@@ -318,10 +318,10 @@ struct V2PulsePage: View {
         // Backgrounded: a read already under way (a retry or reload outside
         // the page's task) belongs to the visit before, so it marks nothing
         // seen. The page's cards and highlights stay for the return.
-        .onChange(of: scenePhase) { _, phase in
+        .onChangeCompat(of: scenePhase) { _, phase in
             if phase != .active { visit = UUID() }
         }
-        .onChange(of: appState.pulseDashboardID) { _, _ in
+        .onChangeCompat(of: appState.pulseDashboardID) { _, _ in
             reasonCard = nil
             restCard = nil
             undoCard = nil
@@ -342,11 +342,11 @@ struct V2PulsePage: View {
             undo = nil
             untoldCards = []
         }
-        .onChange(of: appState.pulseOpenRequest) { _, request in
+        .onChangeCompat(of: appState.pulseOpenRequest) { _, request in
             // Only the page on screen: one covered by a chat leaves it to the one pushed over it.
             if let request, isVisible { focus(request) }
         }
-        .onChange(of: page) { _, page in
+        .onChangeCompat(of: page) { _, page in
             // Done, Not now and Undo here change the cards before the next
             // read: the Pulse widget reads again too (issue 2190).
             // The widget shows the one on screen's Pulse.
@@ -421,7 +421,7 @@ struct V2PulsePage: View {
                 .presentationDetents([.large])
                 .presentationDragIndicator(.visible)
         }
-        .onChange(of: appState.pulseDashboardID) { _, shown in
+        .onChangeCompat(of: appState.pulseDashboardID) { _, shown in
             // Its board is the Pulse's it came from: another one shown closes it.
             if let open = farTask, open.dashboardID != shown { farTask = nil }
         }
@@ -478,7 +478,7 @@ struct V2PulsePage: View {
                             .foregroundStyle(.red)
                             .padding(.horizontal, 20)
                     }
-                    ContentUnavailableView {
+                    ContentUnavailableViewCompat {
                         Label(AppLocalization.string("Nothing yet", table: .pulse), systemImage: "waveform.path.ecg")
                     } description: {
                         Text("Your reports, your morning brief and the news on what Hermes promised to check land here.")
@@ -492,7 +492,7 @@ struct V2PulsePage: View {
                 cardList(page)
             }
         } else if let loadError {
-            ContentUnavailableView {
+            ContentUnavailableViewCompat {
                 Label(AppLocalization.string("Couldn't read Pulse", table: .pulse), systemImage: "exclamationmark.triangle")
             } description: {
                 Text(verbatim: loadError)
@@ -564,7 +564,7 @@ struct V2PulsePage: View {
             }
             .listStyle(.plain)
             .scrollContentBackground(.hidden)
-            .onChange(of: focusedCard) { _, card in
+            .onChangeCompat(of: focusedCard) { _, card in
                 guard let card else { return }
                 withAnimation { proxy.scrollTo(card, anchor: .top) }
                 // Once the scroll has brought the card into the list.
@@ -2348,7 +2348,7 @@ struct PulseLearnedSheet: View {
             .navigationTitle(Text("What Pulse learned"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItem(placement: .topBarTrailingCompat) {
                     Button(AppLocalization.string("Done")) { dismiss() }
                 }
             }
@@ -2521,7 +2521,7 @@ struct PulseLeftOutSheet: View {
             .navigationTitle(Text("What Pulse left out"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItem(placement: .topBarTrailingCompat) {
                     Button(AppLocalization.string("Done")) { dismiss() }
                 }
             }

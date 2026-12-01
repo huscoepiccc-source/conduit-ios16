@@ -429,54 +429,54 @@ struct VoiceSettingsView: View {
         // the step doesn't keep saying to connect while connected.
         // One that comes back while a read is out has the service ask
         // again if that read fails, whichever read it is (issue 2729).
-        .onChange(of: hermesConnected) { _, connected in
+        .onChangeCompat(of: hermesConnected) { _, connected in
             service.noteHermesConnected(connected)
             guard connected, service.answered == false, !service.isLoading else { return }
             Task { await load() }
         }
-        .onChange(of: service.snapshot.values) { _, newValues in
+        .onChangeCompat(of: service.snapshot.values) { _, newValues in
             // Preserve unsaved text while a provider field is being edited.
             for (key, value) in newValues where values[key] == nil { values[key] = value }
         }
         // A mode changed elsewhere (CarPlay, another profile's settings)
         // while this page stays open.
-        .onChange(of: modelVoiceMode) { _, newValue in voiceMode = newValue }
+        .onChangeCompat(of: modelVoiceMode) { _, newValue in voiceMode = newValue }
         // The setup step's fix ("choose one under Speech to text below")
         // lives under Advanced.
-        .onChange(of: classicSpeechNeedsAttention, initial: true) { _, needsAttention in
+        .onChangeCompat(of: classicSpeechNeedsAttention, initial: true) { _, needsAttention in
             if needsAttention { advancedExpanded = true }
         }
         // Settings search: a result under Advanced (its card names Advanced
         // as the one around it) opens Advanced, for this visit only. Advanced
         // itself is no anchor: a card under it that still isn't drawn
         // (another voice mode's) lands on Voice mode, which reveals it.
-        .onChange(of: settingsLanding.map(ObjectIdentifier.init), initial: true) { _, _ in
+        .onChangeCompat(of: settingsLanding.map(ObjectIdentifier.init), initial: true) { _, _ in
             guard let landing = settingsLanding, !advancedShown,
                   landing.anchors.contains(AppLocalization.string("Advanced")) else { return }
             advancedOpenedForSearch = true
         }
         // A profile switch or an app language change re-renders the host
         // with other lists.
-        .onChange(of: spokenStopPhrases) { _, phrases in
+        .onChangeCompat(of: spokenStopPhrases) { _, phrases in
             guard phrases != stopPhrasesShown else { return }
             stopPhrasesShown = phrases
             stopPhrasesCustomized = Self.isCustomStopList(phrases)
             phraseEditorsGeneration += 1
         }
-        .onChange(of: spokenEndConversationPhrases) { _, phrases in
+        .onChangeCompat(of: spokenEndConversationPhrases) { _, phrases in
             guard phrases != endPhrasesShown else { return }
             endPhrasesShown = phrases
             endPhrasesCustomized = Self.isCustomEndList(phrases)
             phraseEditorsGeneration += 1
         }
-        .onChange(of: savedTranscriptionModeChosen) { _, chosen in
+        .onChangeCompat(of: savedTranscriptionModeChosen) { _, chosen in
             if chosen { transcriptionModeChosen = true }
         }
-        .onChange(of: savedSpeechOutput) { _, saved in
+        .onChangeCompat(of: savedSpeechOutput) { _, saved in
             speechOutputChoice = saved
         }
         // Back from iPhone Settings: the permission steps show what was allowed.
-        .onChange(of: scenePhase) { _, phase in
+        .onChangeCompat(of: scenePhase) { _, phase in
             guard phase == .active else { return }
             microphonePermission = AVAudioApplication.shared.recordPermission
             appleSpeechAvailability = AppleOnDeviceSpeechTranscriber.currentAvailability()
@@ -1311,7 +1311,7 @@ struct VoiceSettingsView: View {
             ) {
                 Text("Tap").foregroundStyle(.secondary)
             }
-            .onChange(of: model.choice) { _, newValue in chatVoiceButtonOverride = newValue }
+            .onChangeCompat(of: model.choice) { _, newValue in chatVoiceButtonOverride = newValue }
         }
     }
 
@@ -1337,7 +1337,7 @@ struct VoiceSettingsView: View {
                         }
                     }
                 ))
-                .onChange(of: pushToTalk.enabled) { _, newValue in pushToTalkEnabled = newValue }
+                .onChangeCompat(of: pushToTalk.enabled) { _, newValue in pushToTalkEnabled = newValue }
                 .accessibilityHint("In Classic voice, hold the microphone button to speak and let go to send.")
                 Text("Classic voice: hold the microphone button while you speak and let go to send, so pauses never end your turn. Slide away before letting go to cancel. Pressing while Hermes speaks stops the reply. CarPlay, calls from Hermes and a locked phone stay hands-free.")
                     .scaledFont(.caption)
@@ -1374,7 +1374,7 @@ struct VoiceSettingsView: View {
                         }
                     }
                 ))
-                .onChange(of: lockedListening.enabled) { _, newValue in keepListeningWhenLocked = newValue }
+                .onChangeCompat(of: lockedListening.enabled) { _, newValue in keepListeningWhenLocked = newValue }
                 Text("A voice conversation that is already listening keeps going when you lock the phone or switch apps, so you can talk hands-free. While locked, Conduit always listens again after each response and keeps listening through silence. End it by saying a goodbye phrase or from the app. Uses more battery.")
                     .scaledFont(.caption)
                     .foregroundStyle(.secondary)
@@ -1397,7 +1397,7 @@ struct VoiceSettingsView: View {
                         speakerTalkOver.setEnabled(requested)
                     }
                 ))
-                .onChange(of: speakerTalkOver.enabled) { _, newValue in speakerTalkOverEnabled = newValue }
+                .onChangeCompat(of: speakerTalkOver.enabled) { _, newValue in speakerTalkOverEnabled = newValue }
                 Text(AppLocalization.string("Experimental. Keeps the microphone open while Hermes reads its reply on the phone's speaker or in the car, with iOS echo cancellation, so you can speak over it to start a new turn. Headphones and AirPods always allow this. Turn it off if Hermes keeps cutting itself off. Shared with Gemini Live and Grok Live. Applies to the next conversation.", table: .voice) + " " + AppLocalization.string("Calls from Hermes don't use it, so their voice starts right away.", table: .voice))
                     .scaledFont(.caption)
                     .foregroundStyle(.secondary)
@@ -2113,22 +2113,22 @@ private struct WakePhraseSettingsSection: View {
                 .foregroundStyle(.secondary)
         }
         .onAppear { updateLanguageNotes() }
-        .onChange(of: phrases) { _, _ in updateLanguageNotes() }
+        .onChangeCompat(of: phrases) { _, _ in updateLanguageNotes() }
         // Another profile's phrases can change which languages fit the cap.
-        .onChange(of: model.listenedPhrases(phrases)) { _, _ in updateLanguageNotes() }
+        .onChangeCompat(of: model.listenedPhrases(phrases)) { _, _ in updateLanguageNotes() }
         // Follow changes made elsewhere while this page stays open.
-        .onChange(of: model.phrases) { _, newPhrases in
+        .onChangeCompat(of: model.phrases) { _, newPhrases in
             guard !isRequestingPermission, newPhrases != phrases else { return }
             phrases = newPhrases
             isEnabled = !newPhrases.isEmpty
         }
-        .onChange(of: model.startsFreshConversation) { _, value in
+        .onChangeCompat(of: model.startsFreshConversation) { _, value in
             startsFresh = value
         }
-        .onChange(of: model.listensOnCarPlay) { _, value in
+        .onChangeCompat(of: model.listensOnCarPlay) { _, value in
             listensOnCarPlay = value
         }
-        .onChange(of: model.listensOverOtherAudio) { _, value in
+        .onChangeCompat(of: model.listensOverOtherAudio) { _, value in
             listensOverOtherAudio = value
         }
     }

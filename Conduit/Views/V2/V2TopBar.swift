@@ -310,10 +310,10 @@ struct V2ProfileStrip: View {
                     chips
                         .padding(.horizontal, edgeBleed)
                 }
-                .scrollClipDisabled()
+                .scrollClipDisabledCompat()
                 // Too few to fill the row: they start at the leading edge
                 // instead of centering.
-                .defaultScrollAnchor(.leading)
+                .defaultScrollAnchorCompat(.leading)
                 .mask { edgeFade }
                 .padding(.horizontal, -edgeBleed)
                 // A new strip (launch, or the bar turning to two rows)
@@ -326,7 +326,7 @@ struct V2ProfileStrip: View {
                 // a switch to another dashboard on the same profile name
                 // scrolls to that dashboard's, never the one just left
                 // (Eric, 2026-11-16: the strip bounced off the pick).
-                .onChange(of: selectedChipID) { _, id in
+                .onChangeCompat(of: selectedChipID) { _, id in
                     withAnimation(ConduitMotion.ease(reduceMotion: reduceMotion)) {
                         proxy.scrollTo(id, anchor: .center)
                     }

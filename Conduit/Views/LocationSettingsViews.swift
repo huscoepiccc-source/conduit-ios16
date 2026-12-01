@@ -937,7 +937,7 @@ struct LocationPlaceEditor: View {
                 ConduitSettingsSection(title: AppLocalization.string("Name"), symbol: "mappin.and.ellipse", tint: .red) {
                     TextField("Name", text: $draft.name)
                         .textFieldStyle(.roundedBorder)
-                        .onChange(of: draft.name) { _, name in
+                        .onChangeCompat(of: draft.name) { _, name in
                             if name.count > LocationSavedPlace.maxNameLength { draft.name = String(name.prefix(LocationSavedPlace.maxNameLength)) }
                         }
                     ConduitMenuPicker(

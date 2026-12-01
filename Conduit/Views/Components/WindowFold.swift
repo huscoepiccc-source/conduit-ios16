@@ -112,7 +112,7 @@ extension View {
         background {
             GeometryReader { proxy in
                 Color.clear
-                    .onChange(of: WindowFold.reading(proxy), initial: true) { _, reading in
+                    .onChangeCompat(of: WindowFold.reading(proxy), initial: true) { _, reading in
                         if fold.wrappedValue != reading { fold.wrappedValue = reading }
                     }
             }

@@ -591,7 +591,7 @@ struct RoomPersonPictureSection: View {
         .sheet(isPresented: $choosing) {
             ImagePicker(image: $picked)
         }
-        .onChange(of: picked) { _, image in
+        .onChangeCompat(of: picked) { _, image in
             guard let image else { return }
             picked = nil
             failure = nil

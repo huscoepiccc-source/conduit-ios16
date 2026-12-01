@@ -64,7 +64,7 @@ struct LiveVoiceSetupSheet: View {
             .navigationTitle(AppLocalization.string("Live voice setup", table: .voice))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItem(placement: .topBarTrailingCompat) {
                     Button(AppLocalization.string("Done")) { dismiss() }
                 }
             }

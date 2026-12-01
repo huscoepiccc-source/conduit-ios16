@@ -458,7 +458,7 @@ struct LiveVoiceCallSheet: View {
                 .padding(.horizontal, 16)
                 .padding(.vertical, 8)
             }
-            .defaultScrollAnchor(.bottom)
+            .defaultScrollAnchorCompat(.bottom)
         }
         .transition(.opacity)
     }
@@ -684,7 +684,7 @@ private struct LiveVoiceAskFirstButton: View {
                     .allowsHitTesting(false)
             }
         }
-        .onChange(of: isOn) { _, on in
+        .onChangeCompat(of: isOn) { _, on in
             // Switched it: they've seen what it means.
             hintShown = true
             showCaption(for: on)

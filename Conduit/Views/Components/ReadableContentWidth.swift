@@ -172,7 +172,7 @@ private struct ReadableContentWidth: ViewModifier {
             let column = maxWidth(proxy.size.width)
             let layout = ReadableWidth.columnText(column: column, base: textBase, scalesChatText: scalesChatText, size: dynamicTypeSize)
             content
-                .safeAreaPadding(.horizontal, ReadableWidth.margin(available: proxy.size.width, maxWidth: column))
+                .safeAreaPaddingCompat(.horizontal, ReadableWidth.margin(available: proxy.size.width, maxWidth: column))
                 // Centered for content narrower than the window too; the
                 // reader alone would put it at the leading edge.
                 .frame(width: proxy.size.width, height: proxy.size.height)

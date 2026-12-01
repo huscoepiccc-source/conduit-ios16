@@ -48,7 +48,7 @@ struct KanbanWorkerLogScreen: View {
                         }
                         .padding(.top, 40)
                     case .unavailable(let message):
-                        ContentUnavailableView(
+                        ContentUnavailableViewCompat(
                             "Log unavailable",
                             systemImage: "doc.text.magnifyingglass",
                             description: Text(message)
@@ -63,7 +63,7 @@ struct KanbanWorkerLogScreen: View {
                                 .foregroundStyle(.secondary)
                         }
                         if !cachedLog.exists {
-                            ContentUnavailableView(
+                            ContentUnavailableViewCompat(
                                 "No worker output yet",
                                 systemImage: "terminal",
                                 description: Text("This task has not spawned a worker, so there is no log.")

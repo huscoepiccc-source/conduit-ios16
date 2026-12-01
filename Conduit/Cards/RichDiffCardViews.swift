@@ -485,7 +485,7 @@ struct RichDiffSheet: View {
                 }
                 .task(id: attempt) { await load() }
                 .onAppear { foldDefaults(shown) }
-                .onChange(of: whole) { _, read in
+                .onChangeCompat(of: whole) { _, read in
                     if let read { foldedSet = false; foldDefaults(read) }
                     jump(proxy)
                 }

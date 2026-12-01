@@ -150,7 +150,7 @@ struct AgentSettingsReviewSheet: View {
                     .accessibilityIdentifier("agentSettings.applyAll")
                 }
             }
-            .onChange(of: items.isEmpty) { _, empty in
+            .onChangeCompat(of: items.isEmpty) { _, empty in
                 if empty { dismiss() }
             }
         }

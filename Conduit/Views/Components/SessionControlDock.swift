@@ -47,8 +47,8 @@ struct SessionControlDock: View {
         .padding(.bottom, shows ? 6 : 0)
         .animation(ConduitMotion.ease(reduceMotion: reduceMotion), value: store.snapshot)
         // A confirmation asked in one chat never runs in the next.
-        .onChange(of: openChatID) { confirming = nil }
-        .onChange(of: store.notice) {
+        .onChangeCompat(of: openChatID) { confirming = nil }
+        .onChangeCompat(of: store.notice) {
             if let notice = store.notice { UIAccessibility.post(notification: .announcement, argument: notice) }
         }
         .confirmationDialog(

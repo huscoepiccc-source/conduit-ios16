@@ -311,11 +311,11 @@ struct V2ChatWindow: View {
             }
         }
         .onAppear { closeWithoutAChat() }
-        .onChange(of: appState.windowChatIDs) { _, _ in closeWithoutAChat() }
-        .onChange(of: appState.windowChatOwners) { _, _ in closeWithoutAChat() }
+        .onChangeCompat(of: appState.windowChatIDs) { _, _ in closeWithoutAChat() }
+        .onChangeCompat(of: appState.windowChatOwners) { _, _ in closeWithoutAChat() }
         // On screen, it keeps the app's connection live while the main
         // window is behind it.
-        .onChange(of: scenePhase, initial: true) { _, phase in
+        .onChangeCompat(of: scenePhase, initial: true) { _, phase in
             if let key, chat != nil { appState.noteScenePhase(phase, scene: "chat-window:\(key)") }
         }
         .onDisappear {
@@ -397,7 +397,7 @@ private struct V2BesideChatRows: View {
             // Nothing here acts on its chat: Swap opens it to act on.
             .allowsHitTesting(false)
         }
-        .defaultScrollAnchor(.bottom)
+        .defaultScrollAnchorCompat(.bottom)
         .chatRowsBeside(profile: chat.profile, isBusy: isRunning, boards: boards)
     }
 }

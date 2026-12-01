@@ -130,7 +130,7 @@ struct LiveVoiceStyleSettingsSection: View {
                 TextField(AppLocalization.string("Greeting", table: .voice), text: $greeting, prompt: Text("A short greeting of its own"))
                     .textFieldStyle(.roundedBorder)
                     .submitLabel(.done)
-                    .onChange(of: greeting) { _, newValue in
+                    .onChangeCompat(of: greeting) { _, newValue in
                         if newValue.count > LiveVoiceStyle.maxGreetingCharacters {
                             greeting = String(newValue.prefix(LiveVoiceStyle.maxGreetingCharacters))
                         }
@@ -196,7 +196,7 @@ struct LiveVoiceStyleSettingsSection: View {
                 .lineLimit(3...8)
                 .textFieldStyle(.roundedBorder)
                 .accessibilityIdentifier("voice.liveStyle.extraInstructions")
-                .onChange(of: extraInstructions) { _, newValue in
+                .onChangeCompat(of: extraInstructions) { _, newValue in
                     if newValue.count > LiveVoiceStyle.maxExtraInstructionsCharacters {
                         extraInstructions = String(newValue.prefix(LiveVoiceStyle.maxExtraInstructionsCharacters))
                     }
@@ -218,7 +218,7 @@ struct LiveVoiceStyleSettingsSection: View {
             }
             .conduitGlassControl(cornerRadius: 16, tint: .conduitAccent.opacity(0.14))
         }
-        .onChange(of: model.style) { _, newValue in
+        .onChangeCompat(of: model.style) { _, newValue in
             // This view's own save: the fields already show it (and turning
             // the greeting off keeps its text for turning it back on).
             guard newValue != lastSaved else { return }
@@ -251,7 +251,7 @@ struct LiveVoiceStyleSettingsSection: View {
             // (onChange(of: model.profile)), whichever handler runs first.
             if typing, pendingProfile == model.profile { scheduleTypedSave() }
         }
-        .onChange(of: model.profile) { _, _ in
+        .onChangeCompat(of: model.profile) { _, _ in
             // Another profile, even one with the same style: what was typed
             // is saved to the earlier one first, then the fields show this one's.
             flushPendingSave()

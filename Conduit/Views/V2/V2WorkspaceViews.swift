@@ -595,7 +595,7 @@ struct WorkspaceFolderView: View {
     }
 
     private func unavailable(title: Text, detail: Text, symbol: String, retry: Bool = false) -> some View {
-        ContentUnavailableView {
+        ContentUnavailableViewCompat {
             Label { title } icon: { Image(systemName: symbol) }
         } description: {
             detail
@@ -1304,22 +1304,22 @@ struct WorkspaceFileSheet: View {
         }
         .presentationDragIndicator(.visible)
         .interactiveDismissDisabled(hasChanges)
-        .onChange(of: Set(drafts.filter { $0.value.changed }.keys), initial: true) { _, changed in
+        .onChangeCompat(of: Set(drafts.filter { $0.value.changed }.keys), initial: true) { _, changed in
             explorer.keepsOpen = changed
         }
         .onDisappear { explorer.keepsOpen = [] }
         // The viewed file went after a refresh, with no other tab to show.
-        .onChange(of: explorer.viewedGone) { dismiss() }
+        .onChangeCompat(of: explorer.viewedGone) { dismiss() }
         // Back in the app: the file may have changed meanwhile (a scheduled
         // job, another app), so the open folders and the file are read again.
-        .onChange(of: scenePhase) { old, phase in
+        .onChangeCompat(of: scenePhase) { old, phase in
             guard phase == .active, old != .active else { return }
             Task { await explorer.refresh() }
         }
         // The file read again: a draft without changes takes the new text,
         // and one with changes says the file moved on.
-        .onChange(of: explorer.viewed) { followHost() }
-        .onChange(of: explorer.preview?.text) { followHost() }
+        .onChangeCompat(of: explorer.viewed) { followHost() }
+        .onChangeCompat(of: explorer.preview?.text) { followHost() }
         .alert(AppLocalization.string("This file changed on your Hermes host", table: .chat), isPresented: Binding(
             get: { conflicted != nil }, set: { if !$0 { conflicted = nil } }
         )) {
@@ -1403,7 +1403,7 @@ struct WorkspaceFileSheet: View {
                 .padding(.vertical, 6)
             }
             .background(.bar)
-            .onChange(of: shown.path, initial: true) { _, path in
+            .onChangeCompat(of: shown.path, initial: true) { _, path in
                 proxy.scrollTo(path)
             }
         }
@@ -1555,14 +1555,14 @@ struct WorkspaceFileSheet: View {
             ProgressView(AppLocalization.string("Loading…"))
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else if let error = explorer.previewError {
-            ContentUnavailableView {
+            ContentUnavailableViewCompat {
                 Label(AppLocalization.string("Couldn't open this file"), systemImage: "exclamationmark.triangle")
             } description: {
                 Text(verbatim: error)
             }
         } else if let preview = explorer.preview {
             if preview.binary {
-                ContentUnavailableView {
+                ContentUnavailableViewCompat {
                     Label(AppLocalization.string("Not a text file", table: .chat), systemImage: "doc.fill")
                 } description: {
                     Text("Use Share or Save from the file's menu to open it in another app.")

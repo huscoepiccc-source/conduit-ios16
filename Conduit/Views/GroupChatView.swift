@@ -274,14 +274,14 @@ struct GroupChatView: View {
             }
         )
         // Sending returns to the latest, as in a chat.
-        .onChange(of: appState.pendingRoomMessage?.eventID) { _, eventID in
+        .onChangeCompat(of: appState.pendingRoomMessage?.eventID) { _, eventID in
             guard eventID != nil else { return }
             ChatViewportWatch.shared.command("room latest (send)")
             scroller.explicitLatestRequested(animated: false)
         }
         // A "Replying to" card's tap (issue 1420): the message it quoted, at
         // the top, the room browsing there.
-        .onChange(of: appState.pendingQuotedReplyJump) { _, jump in
+        .onChangeCompat(of: appState.pendingQuotedReplyJump) { _, jump in
             guard let jump else { return }
             appState.pendingQuotedReplyJump = nil
             ChatViewportWatch.shared.command("room quotedReply")
@@ -289,13 +289,13 @@ struct GroupChatView: View {
         }
         // In the background iOS still lays the room out for app-switcher
         // snapshots; the scroller leaves the offset alone until it's back.
-        .onChange(of: scenePhase) { _, phase in
+        .onChangeCompat(of: scenePhase) { _, phase in
             scroller.setPaused(phase == .background)
         }
         // Long replies switched, here or synced from another device: a
         // room at a member message's stop goes on to the end now, not at
         // its next layout, as a chat does.
-        .onChange(of: stopsAtReplyStart) { _, _ in
+        .onChangeCompat(of: stopsAtReplyStart) { _, _ in
             scroller.replyStartPreferenceChanged()
         }
         .onAppear {
@@ -306,12 +306,12 @@ struct GroupChatView: View {
         }
         // Its tab hidden, or the chat column covered (Settings beside the
         // list, Back to the list): the room isn't seen.
-        .onChange(of: roomShows) { _, shows in
+        .onChangeCompat(of: roomShows) { _, shows in
             appState.noteRoomView(roomViewID, shows: shows)
         }
         // Its info, settings, picture picker or disband prompt covers it:
         // what comes in meanwhile isn't read until it closes (issue 2064).
-        .onChange(of: coveredBySheet) { _, covered in
+        .onChangeCompat(of: coveredBySheet) { _, covered in
             appState.chatCoveredBySheet = covered
             if !covered { appState.clearShownChatNotifications() }
         }
@@ -425,7 +425,7 @@ struct GroupChatView: View {
             // V2 pushes the room like a chat and keeps the system Back
             // button, so the edge swipe leaves it too (V2Shell closes the
             // room when its screen is popped).
-            ToolbarItem(placement: .topBarLeading) {
+            ToolbarItem(placement: .topBarLeadingCompat) {
                 Button {
                     appState.closeGroupRoom()
                 } label: {
@@ -449,7 +449,7 @@ struct GroupChatView: View {
         }
         if !isV2 {
             // V2's conversation menu carries these with the gateway's state.
-            ToolbarItem(placement: .topBarTrailing) {
+            ToolbarItem(placement: .topBarTrailingCompat) {
                 Menu {
                     GroupRoomActionItems(
                         onShowInfo: { showingInfo = true },
@@ -1835,15 +1835,15 @@ struct GroupRoomPicturePicker: ViewModifier {
                 },
                 onFailure: { appState.errorMessage = AppLocalization.string("That picture could not be used.") }
             )
-            .onChange(of: showingPlayground) { _, showing in
+            .onChangeCompat(of: showingPlayground) { _, showing in
                 if !showing, request == .playground { request = nil }
             }
-            .onChange(of: request) { _, request in
+            .onChangeCompat(of: request) { _, request in
                 // The room the menu was for, even if another opens meanwhile.
                 if request != nil { room = target ?? appState.activeRoomSurface?.room }
                 if request == .playground { showingPlayground = true }
             }
-            .onChange(of: picked) { _, image in
+            .onChangeCompat(of: picked) { _, image in
                 guard let image else { return }
                 picked = nil
                 guard let roomID = room?.roomID else { return }
@@ -2193,7 +2193,7 @@ struct MentionSuggestionList: View {
                 }
             }
         }
-        .onChange(of: highlighted) { _, index in
+        .onChangeCompat(of: highlighted) { _, index in
             guard let index, candidates.indices.contains(index) else { return }
             reader.scrollTo(candidates[index].id)
         }
@@ -2404,7 +2404,7 @@ struct GroupCreateSheet: View {
             .task { await appState.refreshLinkedRoomDrafts() }
             // A far bot that's gone or no longer ready is no longer picked,
             // so it doesn't come back picked when it's ready again.
-            .onChange(of: farBots) { _, bots in
+            .onChangeCompat(of: farBots) { _, bots in
                 selectedFar.formIntersection(bots.filter(\.ready).map(\.id))
             }
             .toolbar {
@@ -2786,7 +2786,7 @@ struct GroupRoomSettingsSheet: View {
             loaded = true
         }
         // The room closed, or another opened, under the sheet.
-        .onChange(of: appState.activeRoomSurface?.room.roomID) { _, current in
+        .onChangeCompat(of: appState.activeRoomSurface?.room.roomID) { _, current in
             if current != roomID { dismiss() }
         }
     }

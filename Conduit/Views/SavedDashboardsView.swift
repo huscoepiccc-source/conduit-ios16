@@ -69,9 +69,9 @@ struct SavedDashboardsSettingsDetail: View {
         }
         .navigationTitle("Saved Dashboards")
         .task { rebuildRows() }
-        .onChange(of: appState.savedDashboardRegistry) { _, _ in rebuildRows() }
-        .onChange(of: appState.isConnected) { _, _ in rebuildRows() }
-        .onChange(of: appState.isConnecting) { _, _ in rebuildRows() }
+        .onChangeCompat(of: appState.savedDashboardRegistry) { _, _ in rebuildRows() }
+        .onChangeCompat(of: appState.isConnected) { _, _ in rebuildRows() }
+        .onChangeCompat(of: appState.isConnecting) { _, _ in rebuildRows() }
         .confirmationDialog(
             AppLocalization.string("Remove Dashboard?", table: .connection),
             isPresented: Binding(
@@ -102,7 +102,7 @@ struct SavedDashboardsSettingsDetail: View {
             TextField(AppLocalization.string("Name"), text: $newName)
                 .accessibilityIdentifier("settings.dashboard.name")
                 // As long as Rename keeps, so what's typed is what's saved.
-                .onChange(of: newName) { _, name in
+                .onChangeCompat(of: newName) { _, name in
                     if name.count > SavedDashboardLabel.maxLength { newName = String(name.prefix(SavedDashboardLabel.maxLength)) }
                 }
             Button(AppLocalization.string("Save")) {

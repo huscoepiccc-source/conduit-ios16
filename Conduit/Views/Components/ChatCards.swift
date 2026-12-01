@@ -69,7 +69,7 @@ struct ChatPlanDock: View {
         // A new plan announces itself on the line, without opening over
         // the chat: a pulse, and a light tap. VoiceOver reads the line,
         // since its user may not be looking at it.
-        .onChange(of: cards.announcement) {
+        .onChangeCompat(of: cards.announcement) {
             Haptics.light()
             if let plan = cards.plan, cards.showsPlan {
                 UIAccessibility.post(notification: .announcement, argument: PlanText.spoken(plan))
@@ -365,14 +365,14 @@ private struct PlanSheet: View {
             .navigationTitle(Text("Tasks"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
+                ToolbarItem(placement: .topBarLeadingCompat) {
                     Button {
                         cards.setPinsPlan(!cards.pinsPlan)
                     } label: {
                         cards.pinsPlan ? Label("Unpin", systemImage: "pin.fill") : Label("Pin", systemImage: "pin")
                     }
                 }
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItem(placement: .topBarTrailingCompat) {
                     Button("Done") { dismiss() }
                 }
             }

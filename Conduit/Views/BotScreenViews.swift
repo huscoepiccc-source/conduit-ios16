@@ -111,7 +111,7 @@ private struct BotScreenContent: View {
         .refreshesBotWork(profile: target.profile, enabled: !far)
         // Gone because a reconnect rebuilt it on a new client: the hold stays.
         .onDisappear { model.close(reconnecting: !model.uses(appState.botScreenClient(for: target.dashboardID))) }
-        .onChange(of: scenePhase) { _, phase in
+        .onChangeCompat(of: scenePhase) { _, phase in
             if phase == .background { model.backgrounded() }
             // Read again: the screen may have started or stopped meanwhile.
             if phase == .active {
@@ -133,11 +133,11 @@ private struct BotScreenContent: View {
                     .environment(\.locale, appLanguage.resolvedLocale)
             }
         }
-        .onChange(of: model.status?.isRunning == true) { _, running in
+        .onChangeCompat(of: model.status?.isRunning == true) { _, running in
             if !running { showsFullScreen = false }
         }
         // A new or cancelled ask never takes the password typed for another.
-        .onChange(of: model.sudoRequestID) { _, _ in sudoPassword = "" }
+        .onChangeCompat(of: model.sudoRequestID) { _, _ in sudoPassword = "" }
         .confirmationDialog(AppLocalization.string("Stop the screen?", table: .bots), isPresented: $confirmsStop,
                             titleVisibility: .visible) {
             Button(AppLocalization.string("Stop Screen", table: .bots), role: .destructive) {
@@ -154,13 +154,13 @@ private struct BotScreenContent: View {
             ProgressView()
                 .frame(maxWidth: .infinity, minHeight: 200)
         case .unsupported:
-            ContentUnavailableView(
+            ContentUnavailableViewCompat(
                 AppLocalization.string("No screen on this host", table: .bots),
                 systemImage: "display.trianglebadge.exclamationmark",
                 description: Text(AppLocalization.string("A bot's screen needs Hermes on a Linux host and a recent Hermes.", table: .bots))
             )
         case .failed(let reason):
-            ContentUnavailableView {
+            ContentUnavailableViewCompat {
                 Label(AppLocalization.string("Couldn't read the screen", table: .bots), systemImage: "exclamationmark.triangle")
             } description: {
                 Text(reason)
@@ -263,7 +263,7 @@ private struct BotScreenContent: View {
                 }
                 .frame(height: 220)
                 .background(Color.black.opacity(0.06), in: RoundedRectangle(cornerRadius: 10))
-                .onChange(of: model.installLog.count) { _, count in
+                .onChangeCompat(of: model.installLog.count) { _, count in
                     proxy.scrollTo(count - 1, anchor: .bottom)
                 }
             }
@@ -445,7 +445,7 @@ private struct BotScreenContent: View {
             fullScreenTyping = false
             InterfaceOrientationGate.endLandscape()
         }
-        .onChange(of: model.iHold) { _, holds in
+        .onChangeCompat(of: model.iHold) { _, holds in
             if !holds { fullScreenTyping = false }
         }
     }

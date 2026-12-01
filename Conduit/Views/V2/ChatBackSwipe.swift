@@ -128,7 +128,7 @@ struct ChatBackSwipeGesture: ViewModifier {
             // (Artifacts, its divider, the Work panel's swipes) is that
             // panel's.
             .simultaneousGesture(gesture, including: enabled ? .all : .subviews)
-            .onChange(of: dragging) { _, now in
+            .onChangeCompat(of: dragging) { _, now in
                 if !now { swipe.release(reduceMotion: reduceMotion) }
             }
     }

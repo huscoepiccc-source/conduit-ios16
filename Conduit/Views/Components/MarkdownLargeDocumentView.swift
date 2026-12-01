@@ -541,7 +541,7 @@ struct LargeMarkdownExpandedView: View {
         .onAppear {
             registerSegments()
         }
-        .onChange(of: prepared?.sourceIdentity) { _, _ in
+        .onChangeCompat(of: prepared?.sourceIdentity) { _, _ in
             registerSegments()
         }
         .onDisappear {
@@ -1224,7 +1224,7 @@ private struct LargeCodeSliceView: View {
         // highlighted attributed string mounted: clear it synchronously so
         // the plain path renders at the new font while highlighting
         // recomputes.
-        .onChange(of: sliceIdentity) { _, newIdentity in
+        .onChangeCompat(of: sliceIdentity) { _, newIdentity in
             highlightState.invalidateIfIdentityChanged(to: newIdentity)
         }
         .task(id: sliceIdentity) {

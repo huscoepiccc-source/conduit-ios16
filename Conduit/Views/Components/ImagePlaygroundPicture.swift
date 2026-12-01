@@ -139,7 +139,7 @@ private struct ImagePlaygroundAvailabilityReader: ViewModifier {
     func body(content: Content) -> some View {
         content
             .onAppear(perform: update)
-            .onChange(of: supportsImagePlayground) { _, _ in update() }
+            .onChangeCompat(of: supportsImagePlayground) { _, _ in update() }
     }
 
     private func update() {

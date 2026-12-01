@@ -68,7 +68,7 @@ struct HermesUpdateSection: View {
             Text(confirmMessage)
         }
         // Another dashboard's version never shows under this one.
-        .onChange(of: appState.activeDashboardID) { lastCheck = nil }
+        .onChangeCompat(of: appState.activeDashboardID) { lastCheck = nil }
         .task(id: appState.activeDashboardID) {
             // Hermes answers from its cache, so opening the page is cheap.
             // An earlier check is read again; an update's outcome stays.
@@ -77,7 +77,7 @@ struct HermesUpdateSection: View {
             default: break
             }
         }
-        .onChange(of: state, initial: true) { previous, state in
+        .onChangeCompat(of: state, initial: true) { previous, state in
             if case .checked(let check) = state { lastCheck = check }
             if case .updated(let version) = state {
                 if let version { lastCheck?.currentVersion = version } else { lastCheck = nil }

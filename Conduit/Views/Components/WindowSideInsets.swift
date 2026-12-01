@@ -86,8 +86,8 @@ private struct WindowSideContent: ViewModifier {
         // with side insets of its own (a landscape iPhone's sensor) would
         // lose them.
         content
-            .safeAreaPadding(.leading, insets?.leading ?? 0)
-            .safeAreaPadding(.trailing, insets?.trailing ?? 0)
+            .safeAreaPaddingCompat(.leading, insets?.leading ?? 0)
+            .safeAreaPaddingCompat(.trailing, insets?.trailing ?? 0)
             .ignoresSafeArea(.container, edges: insets == nil ? Edge.Set() : Edge.Set.horizontal)
             // Never wider than offered: a stack sizes itself to its
             // screen. Measured, the padding takes the window's inset off

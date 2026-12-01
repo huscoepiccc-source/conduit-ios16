@@ -175,7 +175,7 @@ struct MessageReactButton: View {
         .accessibilityAddTraits(mine == nil ? [] : .isSelected)
         // A turn starting while the bar is open makes a live reply
         // unaddressable; close the bar rather than let a pick do nothing.
-        .onChange(of: enabled) { _, isEnabled in
+        .onChangeCompat(of: enabled) { _, isEnabled in
             if !isEnabled { isPresented = false }
         }
         .popover(isPresented: $isPresented, arrowEdge: .bottom) {

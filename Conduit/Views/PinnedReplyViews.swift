@@ -197,7 +197,7 @@ struct PinnedReplyBar: View {
             .accessibilityIdentifier("chat.pinnedReplyBar")
             // Pins added, removed or reordered (earlier messages loaded):
             // back to the latest, so the index never names another reply.
-            .onChange(of: pins.map(\.id)) { _, _ in shownIndex = nil }
+            .onChangeCompat(of: pins.map(\.id)) { _, _ in shownIndex = nil }
         }
     }
 }
@@ -274,7 +274,7 @@ struct PinnedRepliesSheet: View {
                     if sections.isEmpty {
                         // This chat's last pin gone while others remain.
                         let thisChatOnly = showsScope && scope == .thisChat && !all.isEmpty
-                        ContentUnavailableView(
+                        ContentUnavailableViewCompat(
                             thisChatOnly
                                 ? AppLocalization.string("No pins in this chat", table: .chat)
                                 : AppLocalization.string("No pinned replies", table: .chat),
@@ -311,7 +311,7 @@ struct PinnedRepliesSheet: View {
                         .pickerStyle(.segmented)
                         .padding(.horizontal, 20)
                         .padding(.bottom, 4)
-                        .onChange(of: scope) { _, _ in Haptics.selection() }
+                        .onChangeCompat(of: scope) { _, _ in Haptics.selection() }
                         .accessibilityIdentifier("pinnedReplies.scope")
                     }
                 }
@@ -428,11 +428,11 @@ struct PinnedReplyLabelEditor: ViewModifier {
             } message: { _ in
                 Text(AppLocalization.string("A short name for the pins list, such as Security recommendations.", table: .chat))
             }
-            .onChange(of: pin?.id) { _, _ in
+            .onChangeCompat(of: pin?.id) { _, _ in
                 draft = pin?.label ?? ""
             }
             // The limit shows as you type, not as a cut on save.
-            .onChange(of: draft) { _, text in
+            .onChangeCompat(of: draft) { _, text in
                 if text.count > PinnedReply.labelLength {
                     draft = String(text.prefix(PinnedReply.labelLength))
                 }

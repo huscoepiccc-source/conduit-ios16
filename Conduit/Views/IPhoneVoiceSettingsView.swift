@@ -76,7 +76,7 @@ struct IPhoneVoiceSettingsView: View {
             }
         }
         .task(id: readCount) { await read() }
-        .onChange(of: scenePhase) { _, phase in
+        .onChangeCompat(of: scenePhase) { _, phase in
             if phase == .active { reload() }
         }
         .onReceive(NotificationCenter.default.publisher(for: AVSpeechSynthesizer.availableVoicesDidChangeNotification).receive(on: RunLoop.main)) { _ in

@@ -179,7 +179,7 @@ struct BotEditorSheet: View {
             matching: .any(of: [.images, .videos]),
             preferredItemEncoding: .current
         )
-        .onChange(of: pickedMotion) { _, item in
+        .onChangeCompat(of: pickedMotion) { _, item in
             guard let item else { return }
             pickedMotion = nil
             useAnimation(item)
@@ -204,7 +204,7 @@ struct BotEditorSheet: View {
             onFailure: { error = AppLocalization.string("That picture could not be used.") }
         )
         .readsImagePlaygroundAvailability($playground)
-        .onChange(of: pickedImage) { _, image in
+        .onChangeCompat(of: pickedImage) { _, image in
             guard let image else { return }
             usePicture(image)
             pickedImage = nil

@@ -488,19 +488,19 @@ struct SessionList: View {
             // (issue 2706), as V2's Chats list does.
             .overlay { ChatListUpdatingPill(isUpdating: appState.showsChatListUpdating(overProjects: showingProjects)) }
             .onAppear { revealActiveNestAncestors() }
-            .onChange(of: appState.activeSessionId) { _, _ in revealActiveNestAncestors() }
+            .onChangeCompat(of: appState.activeSessionId) { _, _ in revealActiveNestAncestors() }
             // The row list covers a parent arriving, leaving, or changing
             // shape; a stored id backfilled into it can parent a row
             // without changing any id.
-            .onChange(of: displayedSessions) { _, _ in revealActiveNestAncestors() }
+            .onChangeCompat(of: displayedSessions) { _, _ in revealActiveNestAncestors() }
             // Pinning a row moves it out of the nest it sat in.
-            .onChange(of: appState.pinnedSessionIDs) { _, _ in revealActiveNestAncestors() }
+            .onChangeCompat(of: appState.pinnedSessionIDs) { _, _ in revealActiveNestAncestors() }
             // Tags and call-chat links can parent a row without changing
             // the row list, so the reveal re-runs when they land too.
-            .onChange(of: appState.voiceSessionTagsByKey) { _, _ in revealActiveNestAncestors() }
-            .onChange(of: appState.voiceCallChatLinksRevision) { _, _ in revealActiveNestAncestors() }
+            .onChangeCompat(of: appState.voiceSessionTagsByKey) { _, _ in revealActiveNestAncestors() }
+            .onChangeCompat(of: appState.voiceCallChatLinksRevision) { _, _ in revealActiveNestAncestors() }
             // Nest keys are ids, which another profile can reuse.
-            .onChange(of: appState.activeProfile) { _, _ in
+            .onChangeCompat(of: appState.activeProfile) { _, _ in
                 expandedNestIDs = []
                 revealLatch = NestRevealLatch()
                 revealActiveNestAncestors()
@@ -556,7 +556,7 @@ struct SessionList: View {
             await appState.runChatListPolling()
         }
         // Back in the app over the list: an old read is read again.
-        .onChange(of: scenePhase) { _, phase in
+        .onChangeCompat(of: scenePhase) { _, phase in
             if phase == .active { appState.chatListBecameActive() }
         }
         .sheet(item: $projectPendingRename) { project in
@@ -705,7 +705,7 @@ struct SessionList: View {
         } else if displayedProjects.isEmpty && hasPinnedSessions && isSearching {
             EmptyView()
         } else if displayedProjects.isEmpty {
-            ContentUnavailableView(
+            ContentUnavailableViewCompat(
                 isSearching ? AppLocalization.string("No Matching Projects", table: .chat) : AppLocalization.string("No Projects", table: .chat),
                 systemImage: "folder",
                 description: Text(!isSearching
@@ -1219,7 +1219,7 @@ struct ArchivedSessionsSheet: View {
                             .listRowBackground(Color.clear)
                             .listRowSeparator(.hidden)
                     } else if displayedSessions.isEmpty {
-                        ContentUnavailableView(
+                        ContentUnavailableViewCompat(
                             searchText.isEmpty ? AppLocalization.string("Nothing archived", table: .chat) : AppLocalization.string("No matching conversations", table: .chat),
                             systemImage: "archivebox",
                             description: Text("Archived conversations stay here until you restore or permanently delete them.")
@@ -1899,7 +1899,7 @@ private struct ProjectSessionsSheet: View {
                             .listRowBackground(Color.clear)
                             .listRowSeparator(.hidden)
                     } else if loadFailed, detail == nil {
-                        ContentUnavailableView {
+                        ContentUnavailableViewCompat {
                             Label(AppLocalization.string("Conversations unavailable"), systemImage: "exclamationmark.triangle")
                         } description: {
                             Text(AppLocalization.string("Couldn't load this project's conversations."))
@@ -1913,7 +1913,7 @@ private struct ProjectSessionsSheet: View {
                         .listRowBackground(Color.clear)
                         .listRowSeparator(.hidden)
                     } else if let detail, detail.lanes.isEmpty {
-                        ContentUnavailableView {
+                        ContentUnavailableViewCompat {
                             Label(AppLocalization.string("No Conversations"), systemImage: "tray")
                         } description: {
                             Text(AppLocalization.string("This project does not have any conversations yet."))
@@ -2006,7 +2006,7 @@ private struct ProjectSessionsSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 if newConversationPath != nil {
-                    ToolbarItem(placement: .topBarLeading) {
+                    ToolbarItem(placement: .topBarLeadingCompat) {
                         Button(action: startNewConversation) {
                             Image(systemName: "plus.bubble")
                         }
@@ -2019,7 +2019,7 @@ private struct ProjectSessionsSheet: View {
             }
         }
         .task(id: project.id) { await load() }
-        .onChange(of: appState.isConnected) { _, isConnected in
+        .onChangeCompat(of: appState.isConnected) { _, isConnected in
             guard isConnected, detail == nil else { return }
             Task { await load() }
         }
@@ -2200,8 +2200,8 @@ struct ProjectCreateSheet: View {
             }
             // A failed create's message goes once the name or folders
             // change, so it never stands in for the current problem.
-            .onChange(of: name) { _, _ in clearStaleMessage() }
-            .onChange(of: folders) { _, _ in clearStaleMessage() }
+            .onChangeCompat(of: name) { _, _ in clearStaleMessage() }
+            .onChangeCompat(of: folders) { _, _ in clearStaleMessage() }
             .navigationTitle("New Project")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -2338,7 +2338,7 @@ struct ProjectFolderPickerSheet: View {
                     } else {
                         if let errorMessage {
                             if currentPath.isEmpty {
-                                ContentUnavailableView(
+                                ContentUnavailableViewCompat(
                                     "Folder unavailable",
                                     systemImage: "folder.badge.questionmark",
                                     description: Text(errorMessage)
@@ -2553,7 +2553,7 @@ struct CronList: View {
                     hasJobs: !appState.cronJobs.isEmpty,
                     isSearching: isSearching
                 )
-                ContentUnavailableView(empty.title, systemImage: "clock", description: Text(empty.description))
+                ContentUnavailableViewCompat(empty.title, systemImage: "clock", description: Text(empty.description))
             }
 
             if !jobs.isEmpty {
@@ -3122,7 +3122,7 @@ struct SessionListPlaceholderView: View {
             ProgressView(AppLocalization.string("Loading chats…"))
                 .frame(maxWidth: .infinity, minHeight: 140)
         case .failed(let message):
-            ContentUnavailableView {
+            ContentUnavailableViewCompat {
                 Label(AppLocalization.string("Couldn’t Load Chats", table: .chat), systemImage: "exclamationmark.triangle")
             } description: {
                 Text(message)
@@ -3130,7 +3130,7 @@ struct SessionListPlaceholderView: View {
                 Button(AppLocalization.string("Try Again"), action: retry)
             }
         case .empty:
-            ContentUnavailableView(
+            ContentUnavailableViewCompat(
                 emptyTitle,
                 systemImage: emptySystemImage,
                 description: Text(emptyDescription)

@@ -119,7 +119,7 @@ struct V2BotsView: View {
         .environment(\.v2ShownUpdates, updates)
         // Another tab or a chat pushed over Bots Home holds its updates
         // back, as the Chats list (audit 1722).
-        .onChange(of: visibility, initial: true) { was, now in
+        .onChangeCompat(of: visibility, initial: true) { was, now in
             if now.isShown, !was.isShown {
                 ResponsivenessSignposts.signposter.emitEvent("Bots shown", "pop \(now.isPop(from: was), privacy: .public)")
             }
@@ -127,7 +127,7 @@ struct V2BotsView: View {
         }
         // Beside an open chat, a streamed reply's bursts draw once, as
         // the Chats list's do.
-        .onChange(of: shell.hasChatBeside, initial: true) { _, beside in
+        .onChangeCompat(of: shell.hasChatBeside, initial: true) { _, beside in
             updates.coalesces = beside
         }
     }

@@ -156,7 +156,7 @@ struct GeminiLiveSettingsSection: View {
                     TextField("Voice", text: $voice)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
-                        .onChange(of: voice) { _, value in model.setVoice(value.isEmpty ? nil : value) }
+                        .onChangeCompat(of: voice) { _, value in model.setVoice(value.isEmpty ? nil : value) }
                 } else {
                     ConduitMenuPicker(
                         value: voice,
@@ -216,13 +216,13 @@ struct GeminiLiveSettingsSection: View {
         }
         .task { if enabled { await check() } }
         // A profile switch can change the preference under a retained view.
-        .onChange(of: model.enabled) { _, newValue in enabled = newValue }
-        .onChange(of: model.search) { _, newValue in search = newValue }
-        .onChange(of: model.voice) { _, newValue in voice = newValue ?? "" }
-        .onChange(of: model.memory) { _, newValue in memory = newValue }
-        .onChange(of: model.personality) { _, newValue in personality = newValue }
-        .onChange(of: model.saveCalls) { _, newValue in saveCalls = newValue }
-        .onChange(of: model.speakerBargeIn) { _, newValue in speakerBargeIn = newValue }
+        .onChangeCompat(of: model.enabled) { _, newValue in enabled = newValue }
+        .onChangeCompat(of: model.search) { _, newValue in search = newValue }
+        .onChangeCompat(of: model.voice) { _, newValue in voice = newValue ?? "" }
+        .onChangeCompat(of: model.memory) { _, newValue in memory = newValue }
+        .onChangeCompat(of: model.personality) { _, newValue in personality = newValue }
+        .onChangeCompat(of: model.saveCalls) { _, newValue in saveCalls = newValue }
+        .onChangeCompat(of: model.speakerBargeIn) { _, newValue in speakerBargeIn = newValue }
     }
 
     private func check() async {
@@ -323,27 +323,27 @@ struct GeminiLiveVoiceSheet: View {
             }
         )
         // The status and new turns change without focus moving.
-        .onChange(of: controller.phase) { _, _ in
+        .onChangeCompat(of: controller.phase) { _, _ in
             // A consent stop shows the question, not the Watch's wording.
             let consentQuestion = controller.awaitingConsent.map { AppLocalization.string("Send your voice to \($0.company)?", table: .voice) }
             AccessibilityNotification.Announcement(consentQuestion ?? statusText).post()
         }
         // Said outright: the status only mentions the mute while listening.
-        .onChange(of: controller.isMicrophoneMuted) { _, muted in
+        .onChangeCompat(of: controller.isMicrophoneMuted) { _, muted in
             // A new call clearing the last one's mute isn't the user's doing.
             guard controller.isActive, controller.phase != .connecting else { return }
             AccessibilityNotification.Announcement(muted
                 ? AppLocalization.string("Microphone muted", table: .voice)
                 : AppLocalization.string("Microphone unmuted", table: .voice)).post()
         }
-        .onChange(of: controller.isSpeakerMuted) { _, muted in
+        .onChangeCompat(of: controller.isSpeakerMuted) { _, muted in
             guard controller.isActive, controller.phase != .connecting else { return }
             AccessibilityNotification.Announcement(muted
                 ? AppLocalization.string("Assistant silenced", table: .voice)
                 : AppLocalization.string("Assistant's sound back on", table: .voice)).post()
         }
         // Each line once, with its final text (not the first fragment).
-        .onChange(of: controller.finishedTurn) { _, turn in
+        .onChangeCompat(of: controller.finishedTurn) { _, turn in
             guard let turn else { return }
             AccessibilityNotification.Announcement(turn.speaker == .user
                 ? AppLocalization.string("You: \(turn.text)", table: .voice)
@@ -424,7 +424,7 @@ struct LiveVoiceQuickHint: View {
             }
         }
         .onAppear { showIfDue() }
-        .onChange(of: threadID) { _, _ in showIfDue() }
+        .onChangeCompat(of: threadID) { _, _ in showIfDue() }
     }
 
     private func showIfDue() {
@@ -515,8 +515,8 @@ struct VoiceJobModelSettingsSection: View {
             // meanwhile (issue 1807).
             await ModelCatalogSettle.readAgain { await loadProviders() }
         }
-        .onChange(of: selection) { _, _ in save() }
-        .onChange(of: reasoning) { _, _ in save() }
+        .onChangeCompat(of: selection) { _, _ in save() }
+        .onChangeCompat(of: reasoning) { _, _ in save() }
     }
 
     private func loadProviders() async {
@@ -1007,12 +1007,12 @@ struct VoiceReplyModelSettingsSection: View {
         }
         // After a read that failed, the page's next check (its Check again
         // too) asks Hermes again.
-        .onChange(of: pageIsChecking) { _, checking in
+        .onChangeCompat(of: pageIsChecking) { _, checking in
             guard !checking, picks.readFailed else { return }
             Task { await read() }
         }
-        .onChange(of: picks.selection) { _, _ in save() }
-        .onChange(of: picks.reasoning) { _, _ in save() }
+        .onChangeCompat(of: picks.selection) { _, _ in save() }
+        .onChangeCompat(of: picks.reasoning) { _, _ in save() }
     }
 
     @ViewBuilder private var pickers: some View {

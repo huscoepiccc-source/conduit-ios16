@@ -70,7 +70,7 @@ struct RoomApprovalSheet: View {
             }
         }
         // Another dashboard's approvals are another Hermes'.
-        .onChange(of: appState.activeDashboardID) { _, _ in dismiss() }
+        .onChangeCompat(of: appState.activeDashboardID) { _, _ in dismiss() }
     }
 
     private func respond(_ choice: String) {
