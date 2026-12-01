@@ -258,7 +258,7 @@ private struct ChatBackgroundWorkSheet: View {
         .presentationDetents([.medium, .large])
         .sheet(item: $opened) { sheet in
             KanbanTaskDetailView(task: sheet.task, openInTasks: canOpenInTasks ? { openInTasks($0, sheet.board) } : nil)
-                .environment(sheet.store)
+                .environmentObject(sheet.store)
                 .environmentObject(appState)
                 .presentationDetents([.large])
                 .presentationDragIndicator(.visible)
@@ -334,7 +334,7 @@ private struct ChatBackgroundWorkSheet: View {
 /// One of the chat's Kanban tasks, open over the chat on its own board.
 private struct ChatKanbanTaskSheet: Identifiable {
     let id = UUID()
-    let store: KanbanStore
+    @ObservedObject var store: KanbanStore
     let task: KanbanTask
     /// The board it was read on: Open in Tasks looks there first (#3380).
     let board: String

@@ -261,8 +261,7 @@ struct StarterFaceView: View {
 /// other combined dashboard's as its last read listed them. AppState keeps
 /// it in step with both.
 @MainActor
-@Observable
-final class BotFaceDirectory {
+final class BotFaceDirectory: ObservableObject {
     static let shared = BotFaceDirectory()
 
     struct Look: Equatable {
@@ -271,9 +270,9 @@ final class BotFaceDirectory {
         let color: String?
     }
 
-    private(set) var looks: [String: Look] = [:]
+    @Published private(set) var looks: [String: Look] = [:]
     /// Each other combined dashboard's, by its id.
-    private(set) var otherLooks: [UUID: [String: Look]] = [:]
+    @Published private(set) var otherLooks: [UUID: [String: Look]] = [:]
 
     /// The profile's look on `dashboardID` (nil: the one on screen) by its
     /// exact name, else by a name that differs only in case when just one

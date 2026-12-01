@@ -1,6 +1,5 @@
 import Combine
 import Foundation
-import Observation
 
 /// Everything ComposerBar's body reads from AppState. The composer redraws
 /// when one of these changes, not on every AppState publish: rebuilding it
@@ -170,17 +169,12 @@ final class ComposerUpdates: ObservableObject {
         isWatching = true
         watchGeneration &+= 1
         let generation = watchGeneration
-        return withObservationTracking {
-            ComposerInputs(appState)
-        } onChange: { [weak self] in
-            if Thread.isMainThread {
-                MainActor.assumeIsolated { self?.watchedChange(generation) }
-            } else {
-                DispatchQueue.main.async { [weak self] in
-                    MainActor.assumeIsolated { self?.watchedChange(generation) }
-                }
-            }
-        }
+        // conduit-ios16: no Observation framework on iOS 16. ChatState is an
+        // ObservableObject whose changes publish as AppState's
+        // (AppState.shownChatChanges), so the objectWillChange subscription
+        // in init already schedules a check for every chat change.
+        _ = generation
+        return ComposerInputs(appState)
     }
 
     private func watchedChange(_ generation: Int) {

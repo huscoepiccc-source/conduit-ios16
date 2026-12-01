@@ -1181,7 +1181,7 @@ struct ChatStepSegmentShape: Shape {
 
     func path(in rect: CGRect) -> Path {
         let radius = ChatStepStyle.cardCornerRadius
-        return UnevenRoundedRectangle(
+        return UnevenRoundedRectangleCompat(
             topLeadingRadius: roundsTop ? radius : 0,
             bottomLeadingRadius: roundsBottom ? radius : 0,
             bottomTrailingRadius: roundsBottom ? radius : 0,

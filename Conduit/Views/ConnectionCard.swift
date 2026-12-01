@@ -399,7 +399,7 @@ private struct ConnectionDirectorySheet: View {
     @EnvironmentObject private var appState: AppState
     @Environment(\.dismiss) private var dismiss
     let suggested: [String]
-    @State private var model = HostedAppsModel()
+    @StateObject private var model = HostedAppsModel()
 
     var body: some View {
         NavigationStack {

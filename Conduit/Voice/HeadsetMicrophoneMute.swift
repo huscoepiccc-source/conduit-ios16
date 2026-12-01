@@ -47,21 +47,21 @@ final class SystemInputMute: SystemInputMuteControlling {
         }
         guard let handler else { return }
         observer = NotificationCenter.default.addObserver(
-            forName: AVAudioApplication.inputMuteStateChangeNotification,
-            object: AVAudioApplication.shared,
+            forName: AudioApplicationCompat.inputMuteStateChangeNotification,
+            object: AudioApplicationCompat.notificationObject,
             queue: .main
         ) { _ in
             MainActor.assumeIsolated {
                 // The current state, not the notification's: delivery is
                 // queued, so a notification for an earlier change (one
                 // Conduit made itself, say) can arrive after a later one.
-                handler(AVAudioApplication.shared.isInputMuted)
+                handler(AudioApplicationCompat.isInputMuted)
             }
         }
     }
 
     func setInputMuted(_ muted: Bool) throws {
-        try AVAudioApplication.shared.setInputMuted(muted)
+        try AudioApplicationCompat.setInputMuted(muted)
     }
 }
 

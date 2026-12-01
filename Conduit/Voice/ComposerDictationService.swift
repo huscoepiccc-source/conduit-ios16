@@ -178,10 +178,10 @@ final class ComposerDictationService: ObservableObject {
     ) async throws -> any DictationRecognizer {
         switch choice {
         case .hermes:
-            if AVAudioApplication.shared.recordPermission == .undetermined {
-                _ = await AVAudioApplication.requestRecordPermission()
+            if AudioApplicationCompat.recordPermission == .undetermined {
+                _ = await AudioApplicationCompat.requestRecordPermission()
             }
-            guard AVAudioApplication.shared.recordPermission == .granted else {
+            guard AudioApplicationCompat.recordPermission == .granted else {
                 throw DictationError.message(AppLocalization.string("Dictation needs microphone access. You can allow it in Settings.", table: .voice))
             }
             guard let gateway = hermesGateway() else {

@@ -227,7 +227,7 @@ struct VoiceSettingsView: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var voiceMode: VoiceMode
     @State private var isApplyingDefaults = false
-    @State private var microphonePermission: AVAudioApplication.recordPermission
+    @State private var microphonePermission: AudioApplicationCompat.RecordPermission
     @AppStorage(VoiceScreenAwake.preferenceKey) private var keepScreenAwake = false
     @AppStorage(LiveVoiceOrbPower.preferenceKey) private var animateCallOrb = true
     @AppStorage(ReadAloudSpeed.preferenceKey) private var readAloudSpeedRaw = ReadAloudSpeed.normal.rawValue
@@ -359,7 +359,7 @@ struct VoiceSettingsView: View {
         _speechOutputChoice = State(initialValue: speechOutput)
         self.savedSpeechOutput = speechOutput
         self.savedTranscriptionModeChosen = transcriptionModeChosen
-        _microphonePermission = State(initialValue: AVAudioApplication.shared.recordPermission)
+        _microphonePermission = State(initialValue: AudioApplicationCompat.recordPermission)
         _voiceMode = State(initialValue: qwenLive?.enabled == true ? .qwen : Self.mode(
             gemini: geminiLive?.enabled == true,
             gpt: gptLive?.enabled == true,
@@ -478,7 +478,7 @@ struct VoiceSettingsView: View {
         // Back from iPhone Settings: the permission steps show what was allowed.
         .onChangeCompat(of: scenePhase) { _, phase in
             guard phase == .active else { return }
-            microphonePermission = AVAudioApplication.shared.recordPermission
+            microphonePermission = AudioApplicationCompat.recordPermission
             appleSpeechAvailability = AppleOnDeviceSpeechTranscriber.currentAvailability()
         }
         .accessibilityElement(children: .contain)
@@ -1837,7 +1837,7 @@ struct VoiceSettingsView: View {
         if kind == .stt, provider == Self.appleProviderID {
             let selected = await setTranscriptionMode(.appleOnDevice)
             appleSpeechAvailability = AppleOnDeviceSpeechTranscriber.currentAvailability()
-            microphonePermission = AVAudioApplication.shared.recordPermission
+            microphonePermission = AudioApplicationCompat.recordPermission
             if selected {
                 transcriptionMode = .appleOnDevice
                 transcriptionModeChosen = true
@@ -1910,7 +1910,7 @@ struct VoiceSettingsView: View {
 
     private func load() async {
         appleSpeechAvailability = AppleOnDeviceSpeechTranscriber.currentAvailability()
-        microphonePermission = AVAudioApplication.shared.recordPermission
+        microphonePermission = AudioApplicationCompat.recordPermission
         let shown = service.snapshot.values
         await service.reload(hermesConnected: hermesConnected)
         values = Self.answeredValues(service.snapshot.values, shown: shown, fields: values)

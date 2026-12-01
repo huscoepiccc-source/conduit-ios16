@@ -73,7 +73,7 @@ struct PluginCatalogArtwork: View {
 
 /// The Plugins tab's catalog: the featured shelf and Browse All.
 struct PluginCatalogShelf: View {
-    let store: CapabilitiesStore
+    @ObservedObject var store: CapabilitiesStore
 
     var body: some View {
         let featured = CapabilityPluginFilter.featured(store.pluginCatalog)
@@ -143,7 +143,7 @@ private struct PluginFeaturedCard: View {
 
 struct PluginCatalogBrowsePage: View {
     @ObservedObject var appLanguage = AppLanguageStore.shared
-    let store: CapabilitiesStore
+    @ObservedObject var store: CapabilitiesStore
     @State private var query = ""
     @State private var tier: String?
     @State private var category: String?
@@ -284,7 +284,7 @@ struct PluginCatalogDetailPage: View {
     @ObservedObject var appLanguage = AppLanguageStore.shared
     @Environment(\.openURL) private var openURL
     let name: String
-    let store: CapabilitiesStore
+    @ObservedObject var store: CapabilitiesStore
     @EnvironmentObject private var appState: AppState
     @State private var confirmsInstall = false
 

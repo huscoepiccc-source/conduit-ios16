@@ -216,6 +216,6 @@ enum VoiceSetupIssue: Equatable {
 
     /// Whether iOS has denied Conduit the microphone (not merely unasked).
     static var isMicrophoneDenied: Bool {
-        AVAudioApplication.shared.recordPermission == .denied
+        AudioApplicationCompat.recordPermission == .denied
     }
 }

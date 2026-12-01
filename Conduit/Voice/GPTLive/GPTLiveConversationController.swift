@@ -428,7 +428,7 @@ final class GPTLiveConversationController: ObservableObject {
         openingPrompt: @escaping @MainActor () -> String? = { nil },
         supervisor: GeminiLiveJobSupervising,
         webSearch: GeminiLiveWebSearching? = nil,
-        requestPermission: @escaping @MainActor () async -> Bool = { await AVAudioApplication.requestRecordPermission() },
+        requestPermission: @escaping @MainActor () async -> Bool = { await AudioApplicationCompat.requestRecordPermission() },
         now: @escaping () -> Date = Date.init,
         endConversationPhrases: @escaping @MainActor () -> [String] = { [] },
         headsetMute: HeadsetMicrophoneMute? = nil

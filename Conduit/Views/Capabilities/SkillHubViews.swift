@@ -46,7 +46,7 @@ enum SkillHubStyle {
 
 /// The Skills tab's way into the hub.
 struct SkillHubEntryRow: View {
-    let store: CapabilitiesStore
+    @ObservedObject var store: CapabilitiesStore
     let reload: () async -> Void
 
     var body: some View {
@@ -68,7 +68,7 @@ struct SkillHubEntryRow: View {
 struct SkillHubBrowsePage: View {
     @ObservedObject var appLanguage = AppLanguageStore.shared
     @EnvironmentObject private var appState: AppState
-    let store: CapabilitiesStore
+    @ObservedObject var store: CapabilitiesStore
     let reload: () async -> Void
     @State private var query = ""
     /// Nil searches every source.
@@ -263,7 +263,7 @@ private struct HubSkillRow: View {
     let skill: HubSkill
     let hub: SkillHubSnapshot?
     let installed: Bool
-    let store: CapabilitiesStore
+    @ObservedObject var store: CapabilitiesStore
     let reload: () async -> Void
 
     private var pills: [CapabilityPillModel] {
@@ -298,7 +298,7 @@ struct HubSkillDetailPage: View {
     @EnvironmentObject private var appState: AppState
     @Environment(\.openURL) private var openURL
     let skill: HubSkill
-    let store: CapabilitiesStore
+    @ObservedObject var store: CapabilitiesStore
     let reload: () async -> Void
     @State private var scan: SkillHubScan?
     @State private var scanError: String?

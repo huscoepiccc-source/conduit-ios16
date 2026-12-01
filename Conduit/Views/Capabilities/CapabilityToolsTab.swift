@@ -12,7 +12,7 @@ import SwiftUI
 struct CapabilityToolsTab: View {
     @ObservedObject var appLanguage = AppLanguageStore.shared
     @EnvironmentObject private var appState: AppState
-    let store: CapabilitiesStore
+    @ObservedObject var store: CapabilitiesStore
     let query: String
     let refresh: () async -> Void
     @AppStorage("capabilities.tools.mostUsedFirst") private var mostUsedFirst = true
@@ -152,7 +152,7 @@ private struct CapabilityToolsetRow: View {
     let toolset: CapabilityToolset
     /// Nil while the counts load.
     let counts: [String: Int]?
-    let store: CapabilitiesStore
+    @ObservedObject var store: CapabilitiesStore
 
     private var meta: String? {
         if let counts {
@@ -198,7 +198,7 @@ struct CapabilityToolsetDetailPage: View {
     @ObservedObject var appLanguage = AppLanguageStore.shared
     @EnvironmentObject private var appState: AppState
     let name: String
-    let store: CapabilitiesStore
+    @ObservedObject var store: CapabilitiesStore
     @State private var config: ToolsetConfig?
     @State private var configError: String?
     @State private var backends: [TerminalBackendOption]?
@@ -764,7 +764,7 @@ struct CapabilityToolsetDetailPage: View {
 struct CapabilityToolsetRoute: View {
     @EnvironmentObject private var appState: AppState
     let name: String
-    @State private var store = CapabilitiesStore()
+    @StateObject private var store = CapabilitiesStore()
     @State private var configuredOwner: CapabilitySnapshotOwner?
 
     var body: some View {

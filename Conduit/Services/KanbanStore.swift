@@ -1,5 +1,4 @@
 import Foundation
-import Observation
 import SwiftUI
 
 /// Immutable capture of everything a mutation needs. Captured BEFORE the first
@@ -23,52 +22,51 @@ struct KanbanBoardContextStamp: Equatable {
 }
 
 @MainActor
-@Observable
-final class KanbanStore {
+final class KanbanStore: ObservableObject {
     static let selectedBoardKey = "conduit.kanbanBoardSlug"
 
-    private(set) var boards: [KanbanBoardMetadata] = []
-    private(set) var currentServerBoardSlug = "default"
-    private(set) var board: KanbanBoard?
-    private(set) var profiles: [KanbanProfile] = []
-    private(set) var projects: [KanbanProject] = []
-    private(set) var orchestration: KanbanOrchestrationSettings?
-    private(set) var selectedBoardSlug = ""
+    @Published private(set) var boards: [KanbanBoardMetadata] = []
+    @Published private(set) var currentServerBoardSlug = "default"
+    @Published private(set) var board: KanbanBoard?
+    @Published private(set) var profiles: [KanbanProfile] = []
+    @Published private(set) var projects: [KanbanProject] = []
+    @Published private(set) var orchestration: KanbanOrchestrationSettings?
+    @Published private(set) var selectedBoardSlug = ""
     /// Board identity of the snapshot currently on screen. Set ONLY when a
     /// load completes for the generation that is still current; mutations
     /// always target this value so a displayed card can never be written to a
     /// different board than the one it was read from.
-    private(set) var loadedBoardSlug: String?
+    @Published private(set) var loadedBoardSlug: String?
     /// Hermes listed the boards since the store was pointed at this
     /// dashboard: its answers, not the kept ones, are on screen.
-    private var boardsAnswered = false
-    private(set) var isLoading = false
-    private(set) var isMutating = false
-    private(set) var errorMessage: String?
-    private(set) var mutationErrorMessage: String?
+    @Published private var boardsAnswered = false
+    @Published private(set) var isLoading = false
+    @Published private(set) var isMutating = false
+    @Published private(set) var errorMessage: String?
+    @Published private(set) var mutationErrorMessage: String?
     /// V3D: latest coalesced live-event invalidation (published only after a
     /// REFRESHED board reload so detail surfaces act on fresh REST state).
-    private(set) var liveInvalidation: KanbanEventInvalidation?
+    @Published private(set) var liveInvalidation: KanbanEventInvalidation?
     /// The board's live event stream is connected: polls are a backstop.
-    private(set) var liveStreamConnected = false
+    @Published private(set) var liveStreamConnected = false
 
     private let defaults: UserDefaults
     private let makeService: @MainActor (any DashboardJSONRequester) -> KanbanService
-    @ObservationIgnored private var service: KanbanService?
-    @ObservationIgnored private var requesterID: ObjectIdentifier?
-    @ObservationIgnored private var serverIdentity = ""
-    @ObservationIgnored private var persistenceKey: String?
+    private var service: KanbanService?
+    private var requesterID: ObjectIdentifier?
+    private var serverIdentity = ""
+    private var persistenceKey: String?
     /// Where the board's answers are kept on this dashboard (#1533).
-    @ObservationIgnored private var answers: KeptAnswers?
-    @ObservationIgnored private var loadGeneration = 0
+    private var answers: KeptAnswers?
+    private var loadGeneration = 0
     /// Bumped on every configure(); captured by mutations so post-mutation
     /// refreshes and UI-state writes from an old server/board context are
     /// discarded.
-    private var configurationGeneration = 0
+    @Published private var configurationGeneration = 0
     /// Generation of the mutation that currently owns isMutating/
     /// mutationErrorMessage. Nil when no live operation owns the UI; configure()
     /// clears it immediately so a stale server's completion becomes inert.
-    @ObservationIgnored private var activeMutationGeneration: Int?
+    private var activeMutationGeneration: Int?
 
     /// The current configuration generation, captured BEFORE a suspension so a
     /// completion can prove it still belongs to the current server/board
@@ -85,7 +83,7 @@ final class KanbanStore {
     /// False for a store that opens one task over another screen (a chat's
     /// Kanban task, a far Pulse card's): the board it loads for that task
     /// is never kept as the Tasks page's pick.
-    @ObservationIgnored private let keepsBoardPick: Bool
+    private let keepsBoardPick: Bool
 
     init(
         defaults: UserDefaults = .standard,
@@ -126,7 +124,7 @@ final class KanbanStore {
     /// task or another task's sheet differs), or nil once it closed (a board
     /// change, or the person swiped it away). The sheet keeps it; a two-step
     /// action that outlives its sheet reads it to report on the board.
-    private(set) var presentedTaskSheet: UUID?
+    @Published private(set) var presentedTaskSheet: UUID?
 
     /// The task sheet `presentation` is on screen.
     func taskSheetAppeared(_ presentation: UUID) {

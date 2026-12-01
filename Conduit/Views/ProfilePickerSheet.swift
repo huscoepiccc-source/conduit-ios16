@@ -634,6 +634,8 @@ struct ProfileAvatarView: View {
     /// Another combined dashboard's profile: its starter face is that
     /// dashboard's (BotFaceDirectory). Nil: the one on screen.
     var dashboardID: UUID? = nil
+    /// conduit-ios16: observed, since BotFaceDirectory is an ObservableObject.
+    @ObservedObject private var faceDirectory = BotFaceDirectory.shared
     private var initials: String {
         let letters = displayName.split(separator: " ").prefix(2).compactMap(\.first)
         return letters.isEmpty ? "H" : String(letters).uppercased()
@@ -653,7 +655,7 @@ struct ProfileAvatarView: View {
                 .clipped()
                 // Always beside the profile's name, or inside a labelled button.
                 .accessibilityHidden(true)
-            } else if let look = BotFaceDirectory.shared.look(for: profile, on: dashboardID) {
+            } else if let look = faceDirectory.look(for: profile, on: dashboardID) {
                 // A bot's profile with no picture wears its starter face.
                 StarterFaceView(face: look.face, background: look.color.map { BotAvatarView.color(for: $0, name: profile) })
                     .frame(width: size, height: size)

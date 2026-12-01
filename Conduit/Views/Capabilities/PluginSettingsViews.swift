@@ -13,7 +13,7 @@ import SwiftUI
 struct PluginSettingsSection: View {
     @EnvironmentObject private var appState: AppState
     let pluginName: String
-    let store: CapabilitiesStore
+    @ObservedObject var store: CapabilitiesStore
 
     @State private var key: String?
     @State private var fields: [PluginSettingField] = []

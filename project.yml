@@ -6,13 +6,13 @@ name: Conduit
 options:
   bundleIdPrefix: com.milim
   deploymentTarget:
-    iOS: "17.0"
+    iOS: "16.0"
   developmentLanguage: en
   createIntermediateGroups: true
 settings:
   base:
     SWIFT_VERSION: "5.9"
-    IPHONEOS_DEPLOYMENT_TARGET: "17.0"
+    IPHONEOS_DEPLOYMENT_TARGET: "16.0"
     ENABLE_BITCODE: NO
     DEVELOPMENT_TEAM: U2TH557QA8
     CODE_SIGN_STYLE: Manual
@@ -50,7 +50,7 @@ targets:
   Conduit:
     type: application
     platform: iOS
-    deploymentTarget: "17.0"
+    deploymentTarget: "16.0"
     sources:
       - path: Conduit
         excludes:
@@ -91,7 +91,9 @@ targets:
       # launch there (issue 1877). Never touched on a Mac.
       - sdk: ActivityKit.framework
         weak: true
-      - target: ConduitWatch
+      # conduit-ios16: the Watch app is not embedded (TrollStore cannot
+      # install a Watch app; see docs/fork/决策记录.md D-003).
+      # - target: ConduitWatch
       # Embedded as Conduit.app/PlugIns/ConduitNotificationService.appex.
       - target: ConduitNotificationService
       # The configured launcher widgets are embedded with the app.
@@ -157,6 +159,8 @@ targets:
       # Date's <= and >= without Foundation's back-deployed ones
       # (Shared/DateOrder/DateOrder.swift); in every shipped target.
       - path: Shared/DateOrder
+      # conduit-ios16: iOS 16 shims (docs/fork/iOS16兼容清单.md).
+      - path: Shared/Compat
       # GPT-Live's events, which the Watch reads and answers through the
       # host's audio bridge (designs/apple-watch-gpt-live.md).
       - path: Conduit/Voice/GPTLive/GPTLiveProtocol.swift
@@ -203,6 +207,8 @@ targets:
       # The control's intent runs in the app, so both build it.
       - path: ConduitWatch/TalkToHermesIntent.swift
       - path: Shared/DateOrder
+      # conduit-ios16: iOS 16 shims (docs/fork/iOS16兼容清单.md).
+      - path: Shared/Compat
       - path: ConduitWatch/Localizable.xcstrings
         buildPhase: resources
     settings:
@@ -223,7 +229,7 @@ targets:
     # capability of its own.
     type: app-extension
     platform: iOS
-    deploymentTarget: "17.0"
+    deploymentTarget: "16.0"
     sources:
       - path: ConduitNotificationService
       - path: Shared
@@ -271,7 +277,7 @@ targets:
     # and the host pass the app keeps in the App Group (Shared/Location).
     type: app-extension
     platform: iOS
-    deploymentTarget: "17.0"
+    deploymentTarget: "16.0"
     sources:
       - path: ConduitLocationPush
       - path: Shared
@@ -304,7 +310,7 @@ targets:
   ConduitWidgets:
     type: app-extension
     platform: iOS
-    deploymentTarget: "17.0"
+    deploymentTarget: "16.0"
     sources:
       - path: ConduitWidgets
         excludes:
@@ -323,6 +329,8 @@ targets:
       # (issue 2796).
       - path: Shared/Usage
       - path: Shared/DateOrder
+      # conduit-ios16: iOS 16 shims (docs/fork/iOS16兼容清单.md).
+      - path: Shared/Compat
       - path: Conduit/Localizable.xcstrings
         buildPhase: resources
     settings:
@@ -359,7 +367,7 @@ targets:
     # credentials; the app shows the draft in that chat's composer.
     type: app-extension
     platform: iOS
-    deploymentTarget: "17.0"
+    deploymentTarget: "16.0"
     sources:
       - path: ConduitShareExtension
         excludes:
@@ -367,6 +375,8 @@ targets:
           - "ConduitShareExtension.entitlements"
       - path: Shared/ShareDraft
       - path: Shared/DateOrder
+      # conduit-ios16: iOS 16 shims (docs/fork/iOS16兼容清单.md).
+      - path: Shared/Compat
       # The widgets' chat index, read only.
       - path: Shared/Widgets/WidgetSnapshot.swift
       - path: Shared/Widgets/WidgetSnapshotStore.swift

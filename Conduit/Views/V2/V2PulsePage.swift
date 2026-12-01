@@ -416,7 +416,7 @@ struct V2PulsePage: View {
         }
         .sheet(item: $farTask) { sheet in
             KanbanTaskDetailView(task: sheet.task)
-                .environment(sheet.store)
+                .environmentObject(sheet.store)
                 .environmentObject(appState)
                 .presentationDetents([.large])
                 .presentationDragIndicator(.visible)
@@ -862,7 +862,7 @@ struct V2PulsePage: View {
 
     private func briefBackground(top: Bool, bottom: Bool) -> some View {
         let radius = Self.briefShape
-        return UnevenRoundedRectangle(topLeadingRadius: top ? radius : 0, bottomLeadingRadius: bottom ? radius : 0,
+        return UnevenRoundedRectangleCompat(topLeadingRadius: top ? radius : 0, bottomLeadingRadius: bottom ? radius : 0,
                                       bottomTrailingRadius: bottom ? radius : 0, topTrailingRadius: top ? radius : 0,
                                       style: .continuous)
             .fill(Color.conduitAccent.opacity(0.10))

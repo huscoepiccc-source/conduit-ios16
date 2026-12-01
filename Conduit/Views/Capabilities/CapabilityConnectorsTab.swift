@@ -15,12 +15,12 @@ import SwiftUI
 
 struct CapabilityConnectorsTab: View {
     @ObservedObject var appLanguage = AppLanguageStore.shared
-    let store: CapabilitiesStore
+    @ObservedObject var store: CapabilitiesStore
     let query: String
     @EnvironmentObject private var appState: AppState
     @State private var installing: ConnectorCatalogEntry?
     @State private var actionError: String?
-    @State private var hostedApps = HostedAppsModel()
+    @StateObject private var hostedApps = HostedAppsModel()
     /// The profile and dashboard showing when Add MCP Server was pressed:
     /// the sheet writes there or nowhere.
     @State private var addTarget: AddTarget?
@@ -280,7 +280,7 @@ private struct ConnectorServerRow: View {
     let server: ConnectorServer
     let state: ConnectorState
     let catalogEntry: ConnectorCatalogEntry?
-    let store: CapabilitiesStore
+    @ObservedObject var store: CapabilitiesStore
     let onError: (String?) -> Void
 
     var body: some View {
@@ -325,7 +325,7 @@ private struct ConnectorServerRow: View {
 
 private struct ConnectorCatalogRow: View {
     let entry: ConnectorCatalogEntry
-    let store: CapabilitiesStore
+    @ObservedObject var store: CapabilitiesStore
     let install: () -> Void
 
     private var state: CapabilityInstallState? { store.connectorInstalls[entry.name] }
@@ -362,7 +362,7 @@ struct ConnectorKeysSection: View {
     @ObservedObject var appLanguage = AppLanguageStore.shared
     let name: String
     let fields: [ConnectorCatalogEntry.EnvField]
-    let store: CapabilitiesStore
+    @ObservedObject var store: CapabilitiesStore
     @State private var drafts: [String: String] = [:]
     @State private var saving = false
     @State private var note: String?
@@ -465,7 +465,7 @@ struct ConnectorDetailPage: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// Follows a rename made in the editor.
     @State private var name: String
-    let store: CapabilitiesStore
+    @ObservedObject var store: CapabilitiesStore
     @State private var editing = false
     /// The page's own first test has been asked for: from then on an
     /// untested server says so instead of waiting.
@@ -923,7 +923,7 @@ struct ConnectorEditSheet: View {
     let name: String
     let auth: String?
     let profileName: String
-    let store: CapabilitiesStore
+    @ObservedObject var store: CapabilitiesStore
     let onSaved: (String) -> Void
     @State private var edit: ConnectorServerEdit?
     /// The profile and dashboard the entry was read from, by the store's

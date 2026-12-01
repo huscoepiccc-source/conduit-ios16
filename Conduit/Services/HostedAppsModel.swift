@@ -12,37 +12,35 @@
 //
 
 import Foundation
-import Observation
 
 @MainActor
-@Observable
-final class HostedAppsModel {
-    private(set) var snapshot: HostedAppsSnapshot?
+final class HostedAppsModel: ObservableObject {
+    @Published private(set) var snapshot: HostedAppsSnapshot?
     /// The snapshot on screen is the kept one: Hermes hasn't answered yet.
-    private(set) var showsKept = false
-    private(set) var loading = false
-    private(set) var error: HostedAppsError?
-    private(set) var errorMessage: String?
+    @Published private(set) var showsKept = false
+    @Published private(set) var loading = false
+    @Published private(set) var error: HostedAppsError?
+    @Published private(set) var errorMessage: String?
     /// The app whose sign-in runs; one at a time.
-    private(set) var signingIn: String?
+    @Published private(set) var signingIn: String?
     /// Safari over the page, for the sign-in.
-    var browser: BotMcpBrowserPage?
+    @Published var browser: BotMcpBrowserPage?
     /// A sign-in ended with Safari up and its cover is still going away
     /// (that's asynchronous): a new one waits, or its Safari would never
     /// show.
-    private(set) var browserClosing = false
+    @Published private(set) var browserClosing = false
     /// What the last sign-in or change said, per app.
-    private(set) var notes: [String: String] = [:]
+    @Published private(set) var notes: [String: String] = [:]
     /// The profile and client the snapshot belongs to.
-    @ObservationIgnored private var scope: String?
+    private var scope: String?
     /// The Hermes a sign-in runs on: the dashboard and profile, whatever
     /// connection carries them. A reconnect keeps it.
-    @ObservationIgnored private var hermes: String?
+    private var hermes: String?
     /// Which sign-in is the latest: one given up while Hermes started it
     /// runs on, and never touches a newer one's state.
-    @ObservationIgnored private var attempt = 0
-    @ObservationIgnored private var reads = 0
-    @ObservationIgnored private var signInTask: Task<Void, Never>?
+    private var attempt = 0
+    private var reads = 0
+    private var signInTask: Task<Void, Never>?
     /// A given-up try per Hermes and app, until it has given its operation
     /// up. Kept for the app, not the page: one given up while the page was
     /// open still settles after it closes, and a page opened later waits
@@ -60,10 +58,10 @@ final class HostedAppsModel {
             if retiring[key]?.id == id { retiring[key] = nil }
         })
     }
-    @ObservationIgnored private var browserClosedAt: Date?
+    private var browserClosedAt: Date?
     /// Which close the fallback below belongs to: an earlier one's timer
     /// never ends a later close.
-    @ObservationIgnored private var browserCloseGeneration = 0
+    private var browserCloseGeneration = 0
 
     static let pollInterval: Duration = .seconds(2)
     /// How long a closed Safari is given for Hermes to see the account.

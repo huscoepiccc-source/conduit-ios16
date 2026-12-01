@@ -19,7 +19,7 @@ import WebKit
 // MARK: The section on the Connectors tab
 
 struct HostedAppsSection: View {
-    let model: HostedAppsModel
+    @ObservedObject var model: HostedAppsModel
     let query: String
 
     private var apps: [HostedApp] { model.snapshot?.apps ?? [] }
@@ -94,7 +94,7 @@ struct HostedAppsSection: View {
 /// One app: its logo, name and state, opening its page.
 private struct HostedAppRow: View {
     let app: HostedApp
-    let model: HostedAppsModel
+    @ObservedObject var model: HostedAppsModel
 
     var body: some View {
         NavigationLink {
@@ -182,7 +182,7 @@ enum HostedAppStyle {
 struct HostedAppsDirectoryPage: View {
     @EnvironmentObject private var appState: AppState
     @ObservedObject var appLanguage = AppLanguageStore.shared
-    let model: HostedAppsModel
+    @ObservedObject var model: HostedAppsModel
     /// Apps Hermes suggested in a chat, listed first in its order.
     var suggested: [String] = []
     @State private var query = ""
@@ -253,7 +253,7 @@ struct HostedAppPage: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ObservedObject var appLanguage = AppLanguageStore.shared
     let slug: String
-    let model: HostedAppsModel
+    @ObservedObject var model: HostedAppsModel
     @State private var tools: [HostedAppTool]?
     @State private var toolsError: String?
     /// The tools turned off as last switched here, until Hermes' rules

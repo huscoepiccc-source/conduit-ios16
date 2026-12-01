@@ -108,11 +108,11 @@ final class VoiceMessageRecorder: ObservableObject {
         meter.elapsed = 0
         recording = nil
 
-        if AVAudioApplication.shared.recordPermission == .undetermined {
-            _ = await AVAudioApplication.requestRecordPermission()
+        if AudioApplicationCompat.recordPermission == .undetermined {
+            _ = await AudioApplicationCompat.requestRecordPermission()
         }
         guard self.generation == generation else { return }
-        guard AVAudioApplication.shared.recordPermission == .granted else {
+        guard AudioApplicationCompat.recordPermission == .granted else {
             fail(AppLocalization.string("Voice messages need microphone access. You can allow it in Settings.", table: .voice))
             return
         }

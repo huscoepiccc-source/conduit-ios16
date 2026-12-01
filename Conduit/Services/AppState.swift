@@ -1039,6 +1039,10 @@ final class AppState: ObservableObject {
     /// The chat on screen's turn edges, passed on as AppState's changes
     /// (`ChatState.edgeChanges`).
     var shownChatEdges: AnyCancellable?
+    /// conduit-ios16: every change of the chat on screen publishes as
+    /// AppState's, since ChatState is an ObservableObject on iOS 16 (no
+    /// Observation framework). Upstream before issue 828 behaved this way.
+    var shownChatChanges: AnyCancellable?
     /// The bot on screen: its scheduled jobs so far (BotState, stage 1 of
     /// the all-live rework). Its changes publish as AppState's.
     let shownBot = BotState()
@@ -3655,6 +3659,10 @@ final class AppState: ObservableObject {
         // (`ChatState.edgeChanges`); the rest of the chat is observed on
         // its own (issue 828).
         shownChatEdges = chatOnScreen.edgeChanges.sink { [weak self] _ in
+            self?.objectWillChange.send()
+        }
+        // conduit-ios16: the rest of the chat too (see shownChatChanges).
+        shownChatChanges = chatOnScreen.objectWillChange.sink { [weak self] _ in
             self?.objectWillChange.send()
         }
         // The bot on screen's too: the held screens read its projects and

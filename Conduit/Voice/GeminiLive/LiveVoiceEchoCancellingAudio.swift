@@ -132,7 +132,7 @@ final class EchoCancellingLiveVoiceAudio: NSObject {
 
     /// Asks only while undetermined; answers at once otherwise.
     static func requestPermission() async -> Bool {
-        await AVAudioApplication.requestRecordPermission()
+        await AudioApplicationCompat.requestRecordPermission()
     }
 
     func startInput() throws {

@@ -13,7 +13,7 @@ import SwiftUI
 struct CapabilitySkillsTab: View {
     @ObservedObject var appLanguage = AppLanguageStore.shared
     @EnvironmentObject private var appState: AppState
-    let store: CapabilitiesStore
+    @ObservedObject var store: CapabilitiesStore
     let query: String
     let refresh: () async -> Void
     @AppStorage("capabilities.skills.mostUsedFirst") private var mostUsedFirst = true
@@ -355,7 +355,7 @@ enum CapabilitySkillStyle {
 /// AppState publish.
 private struct CapabilitySkillRow: View {
     let skill: CapabilitySkill
-    let store: CapabilitiesStore
+    @ObservedObject var store: CapabilitiesStore
     /// Off with no dashboard to write through (AppState's canChangeCapabilities).
     let canChange: Bool
     let setEnabled: (Bool) -> Void
@@ -393,7 +393,7 @@ private struct CapabilitySkillRow: View {
 private struct OfficialSkillRow: View {
     @EnvironmentObject private var appState: AppState
     let skill: OfficialSkill
-    let store: CapabilitiesStore
+    @ObservedObject var store: CapabilitiesStore
     let reload: () async -> Void
 
     private var state: CapabilityInstallState? { store.skillInstalls[skill.identifier] }
@@ -446,7 +446,7 @@ struct CapabilitySkillDetailPage: View {
     @ObservedObject var appLanguage = AppLanguageStore.shared
     @EnvironmentObject private var appState: AppState
     let name: String
-    let store: CapabilitiesStore
+    @ObservedObject var store: CapabilitiesStore
     @Environment(\.dismiss) private var dismiss
     @State private var document: SkillFrontmatter?
     @State private var loadError: String?
@@ -576,7 +576,7 @@ struct OfficialSkillDetailPage: View {
     @ObservedObject var appLanguage = AppLanguageStore.shared
     @EnvironmentObject private var appState: AppState
     let skill: OfficialSkill
-    let store: CapabilitiesStore
+    @ObservedObject var store: CapabilitiesStore
     let reload: () async -> Void
     @State private var document: SkillFrontmatter?
     @State private var loadError: String?

@@ -13,7 +13,7 @@ import SwiftUI
 
 struct CapabilityPluginsTab: View {
     @ObservedObject var appLanguage = AppLanguageStore.shared
-    let store: CapabilitiesStore
+    @ObservedObject var store: CapabilitiesStore
     let query: String
     @State private var message: String?
     @State private var pendingInstall: PluginCatalogEntry?
@@ -250,7 +250,7 @@ private struct AgentPluginListRow: View {
     let plugin: AgentPluginRow
     let catalogEntry: PluginCatalogEntry?
     let canManage: Bool
-    let store: CapabilitiesStore
+    @ObservedObject var store: CapabilitiesStore
     let onError: (String?) -> Void
 
     private var pills: [CapabilityPillModel] {
@@ -352,7 +352,7 @@ struct AgentPluginDetailPage: View {
     @ObservedObject var appLanguage = AppLanguageStore.shared
     @Environment(\.dismiss) private var dismiss
     let name: String
-    let store: CapabilitiesStore
+    @ObservedObject var store: CapabilitiesStore
     @State private var message: String?
     @State private var confirmingRemove = false
 
